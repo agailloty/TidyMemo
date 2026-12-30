@@ -148,6 +148,30 @@ public partial class ExifGpsEditorViewModel : ViewModelBase
     [ObservableProperty] private string _customTagValue = string.Empty;
     [ObservableProperty] private string _tagSearchQuery = string.Empty;
 
+    // ── Studio Panel Visibility & Inspector Tabs ─────────────────────────
+    [ObservableProperty] private bool _showMediaPool = true;
+    [ObservableProperty] private bool _showMapPanel = true;
+    [ObservableProperty] private bool _showInspectorPanel = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsGpsTab))]
+    [NotifyPropertyChangedFor(nameof(IsFavoritesTab))]
+    [NotifyPropertyChangedFor(nameof(IsTrackTab))]
+    [NotifyPropertyChangedFor(nameof(IsTagsTab))]
+    [NotifyPropertyChangedFor(nameof(IsPreviewTab))]
+    private int _inspectorTabIndex;
+
+    public bool IsGpsTab => InspectorTabIndex == 0;
+    public bool IsFavoritesTab => InspectorTabIndex == 1;
+    public bool IsTrackTab => InspectorTabIndex == 2;
+    public bool IsTagsTab => InspectorTabIndex == 3;
+    public bool IsPreviewTab => InspectorTabIndex == 4;
+
+    public bool IsFilterAll => SelectedFilterMode == "All";
+    public bool IsFilterWithGps => SelectedFilterMode == "With GPS";
+    public bool IsFilterMissingGps => SelectedFilterMode == "Missing GPS";
+    public bool IsFilterModified => SelectedFilterMode == "Modified";
+
     // ── Status & Execution State ─────────────────────────────────────────
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveChangesCommand))]
@@ -197,7 +221,42 @@ public partial class ExifGpsEditorViewModel : ViewModelBase
     public bool HasLoadedTracks => LoadedTracks.Count > 0;
     public bool CanPasteGps => _copiedGps != null;
 
-    public string SaveButtonText => ModifiedCount > 0 ? $"SAVE CHANGES ({ModifiedCount})" : "SAVE CHANGES";
+    public string SaveButtonText => ModifiedCount > 0 ? $"Enregistrer ({ModifiedCount})" : "Enregistrer";
+
+    [RelayCommand]
+    private void SelectInspectorTab(string? tab)
+    {
+        if (int.TryParse(tab, out var idx)) InspectorTabIndex = idx;
+    }
+
+    [RelayCommand]
+    private void SetFilterMode(string? mode)
+    {
+        if (!string.IsNullOrWhiteSpace(mode)) SelectedFilterMode = mode;
+    }
+
+    public string BuildEquivalentCliCommand()
+    {
+        var targets = GetTargetItems();
+        var filesArg = targets.Count > 0
+            ? string.Join(" ", targets.Take(3).Select(i => $"\"{i.FilePath}\""))
+            : "\"./photos\"";
+
+        if (LoadedTracks.Count > 0)
+        {
+            var trackArg = string.Join(" ", LoadedTracks.Select(t => $"--track \"{t.SourceFilePath}\""));
+            return $"TidyMemo exif sync-track {filesArg} {trackArg} --tz {SyncTimeZoneOffsetHours.ToString(CultureInfo.InvariantCulture)} --clock-offset {SyncCameraClockOffsetSeconds} --interpolation {SelectedSyncInterpolationMode.ToString().ToLowerInvariant()}";
+        }
+        if (TryParseEditCoordinates(out var lat, out var lon, out var alt, out var dir))
+        {
+            var altOpt = alt.HasValue ? $" --alt {alt.Value.ToString("0.##", CultureInfo.InvariantCulture)}" : "";
+            var dirOpt = dir.HasValue ? $" --direction {dir.Value.ToString("0.##", CultureInfo.InvariantCulture)}" : "";
+            var cityOpt = !string.IsNullOrWhiteSpace(EditCity) ? $" --city \"{EditCity}\"" : "";
+            var countryOpt = !string.IsNullOrWhiteSpace(EditCountry) ? $" --country \"{EditCountry}\"" : "";
+            return $"TidyMemo exif set-gps {filesArg} --lat {lat.ToString("F6", CultureInfo.InvariantCulture)} --lon {lon.ToString("F6", CultureInfo.InvariantCulture)}{altOpt}{dirOpt}{cityOpt}{countryOpt}";
+        }
+        return $"TidyMemo exif inspect {filesArg}{(IncludeSubfolders ? " --recursive" : "")}";
+    }
 
     public string TargetCountText
     {
@@ -225,7 +284,14 @@ public partial class ExifGpsEditorViewModel : ViewModelBase
     }
 
     // ── Partial Property Handlers ────────────────────────────────────────
-    partial void OnSelectedFilterModeChanged(string value) => RebuildFilteredItems();
+    partial void OnSelectedFilterModeChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsFilterAll));
+        OnPropertyChanged(nameof(IsFilterWithGps));
+        OnPropertyChanged(nameof(IsFilterMissingGps));
+        OnPropertyChanged(nameof(IsFilterModified));
+        RebuildFilteredItems();
+    }
     partial void OnSearchQueryChanged(string value) => RebuildFilteredItems();
     partial void OnFavoriteSearchQueryChanged(string value) => RebuildFilteredFavorites();
     partial void OnTagSearchQueryChanged(string value) => RebuildFilteredActiveTags();
