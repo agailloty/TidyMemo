@@ -82,6 +82,23 @@ public partial class VideoCompressorViewModel : ViewModelBase
     [ObservableProperty]
     private int _gifFps = 12;
 
+    // ── Studio Panel Visibility & Inspector Tabs ─────────────────────────────
+    [ObservableProperty]
+    private bool _showPresetsPanel = true;
+
+    [ObservableProperty]
+    private bool _showInspectorPanel = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInspectorVideoTab))]
+    [NotifyPropertyChangedFor(nameof(IsInspectorAdvancedTab))]
+    [NotifyPropertyChangedFor(nameof(IsInspectorOutputTab))]
+    private int _inspectorTabIndex;
+
+    public bool IsInspectorVideoTab => InspectorTabIndex == 0;
+    public bool IsInspectorAdvancedTab => InspectorTabIndex == 1;
+    public bool IsInspectorOutputTab => InspectorTabIndex == 2;
+
     // ── Collections ──────────────────────────────────────────────────────────
 
     public ObservableCollection<DirectoryInfo> Folders { get; } = new();
@@ -109,6 +126,9 @@ public partial class VideoCompressorViewModel : ViewModelBase
     public ICommand CancelCommand { get; }
     public ICommand ClearCommand { get; }
     public ICommand OpenFfmpegSettingsCommand { get; }
+    public ICommand SelectOperationCommand { get; }
+    public ICommand SelectPresetCommand { get; }
+    public ICommand SelectInspectorTabCommand { get; }
 
     // ── Computed ─────────────────────────────────────────────────────────────
 
@@ -125,12 +145,45 @@ public partial class VideoCompressorViewModel : ViewModelBase
         VideoProcessingOperation.ExportGif or VideoProcessingOperation.SpeedUpAndExportGif;
     public string ActionButtonText => SelectedOperation?.Operation switch
     {
-        VideoProcessingOperation.SpeedUp => "▶  SPEED UP",
-        VideoProcessingOperation.Convert => "▶  CONVERT",
-        VideoProcessingOperation.ExportGif => "▶  EXPORT GIF",
-        VideoProcessingOperation.SpeedUpAndExportGif => "▶  SPEED UP + GIF",
-        _ => "▶  COMPRESS"
+        VideoProcessingOperation.SpeedUp => "▶  Accélérer",
+        VideoProcessingOperation.Convert => "▶  Convertir",
+        VideoProcessingOperation.ExportGif => "▶  Exporter GIF",
+        VideoProcessingOperation.SpeedUpAndExportGif => "▶  Accélérer + GIF",
+        _ => Jobs.Count > 0 ? $"▶  Lancer le lot ({Jobs.Count})" : "▶  Compresser"
     };
+
+    public string QueueSummaryText
+    {
+        get
+        {
+            if (Jobs.Count == 0) return "Aucune vidéo dans la file — ajoutez des fichiers ou un dossier";
+            var done = Jobs.Count(j => j.Status == VideoCompressionJobStatus.Done);
+            var totalIn = Jobs.Where(j => j.InputSize > 0).Sum(j => j.InputSize);
+            var totalOut = Jobs.Where(j => j.OutputSize > 0).Sum(j => j.OutputSize);
+            if (done > 0 && totalIn > 0 && totalOut > 0)
+            {
+                var saved = Math.Max(0, totalIn - totalOut);
+                var pct = (1.0 - (double)totalOut / totalIn) * 100;
+                return $"{Jobs.Count} vidéo(s) · {done} terminée(s) · −{pct:F0}% ({saved / 1_000_000.0:F1} Mo libérés)";
+            }
+            return $"{Jobs.Count} vidéo(s) en file · Prêt";
+        }
+    }
+
+    public string SampleOutputPreview
+    {
+        get
+        {
+            var sampleInput = Jobs.FirstOrDefault()?.InputPath ?? "ma_video.mp4";
+            var baseName = Path.GetFileNameWithoutExtension(sampleInput);
+            var ext = GetOutputExtension(sampleInput);
+            var suffix = UsePostfix ? GetOutputSuffix() : string.Empty;
+            return $"{baseName}{suffix}{ext}";
+        }
+    }
+
+    public string OutputSubfolderDisplay =>
+        string.IsNullOrWhiteSpace(_settings.OutputSubfolderName) ? "Final" : _settings.OutputSubfolderName;
 
     // ── Constructor ──────────────────────────────────────────────────────────
 
@@ -159,6 +212,18 @@ public partial class VideoCompressorViewModel : ViewModelBase
         CancelCommand = new RelayCommand(CancelCompression, () => IsRunning);
         ClearCommand = new RelayCommand(Clear, () => CanClear);
         OpenFfmpegSettingsCommand = new RelayCommand(openFfmpegSettings);
+        SelectOperationCommand = new RelayCommand<VideoProcessingOperationOption>(op => { if (op is not null) SelectedOperation = op; });
+        SelectPresetCommand = new RelayCommand<VideoCompressionPreset>(preset =>
+        {
+            if (preset is null) return;
+            SelectedPreset = preset;
+            foreach (var job in Jobs.Where(j => j.IsPresetEditable))
+                job.SelectedPreset = preset;
+        });
+        SelectInspectorTabCommand = new RelayCommand<string>(tab =>
+        {
+            if (int.TryParse(tab, out var idx)) InspectorTabIndex = idx;
+        });
 
         Folders.CollectionChanged += (_, _) =>
         {
@@ -172,6 +237,9 @@ public partial class VideoCompressorViewModel : ViewModelBase
         {
             OnPropertyChanged(nameof(CanStart));
             OnPropertyChanged(nameof(CanClear));
+            OnPropertyChanged(nameof(ActionButtonText));
+            OnPropertyChanged(nameof(QueueSummaryText));
+            OnPropertyChanged(nameof(SampleOutputPreview));
             ((AsyncRelayCommand)StartCommand).NotifyCanExecuteChanged();
             ((RelayCommand)ClearCommand).NotifyCanExecuteChanged();
         };
@@ -242,6 +310,11 @@ public partial class VideoCompressorViewModel : ViewModelBase
 
     private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (args.PropertyName == nameof(SettingsViewModel.OutputSubfolderName))
+        {
+            OnPropertyChanged(nameof(OutputSubfolderDisplay));
+            return;
+        }
         if (args.PropertyName is not nameof(SettingsViewModel.FfmpegPath)) return;
         OnPropertyChanged(nameof(IsFfmpegConfigured));
         OnPropertyChanged(nameof(CanStart));
@@ -340,8 +413,9 @@ public partial class VideoCompressorViewModel : ViewModelBase
         var doneCount = Jobs.Count(j => j.Status == VideoCompressionJobStatus.Done);
         var failedCount = Jobs.Count(j => j.Status == VideoCompressionJobStatus.Failed);
         StatusMessage = failedCount > 0
-            ? $"Done — {doneCount} processed, {failedCount} error(s) out of {TotalCount}"
-            : $"Done — {doneCount} file(s) processed out of {TotalCount}";
+            ? $"Terminé — {doneCount} traité(s), {failedCount} erreur(s) sur {TotalCount}"
+            : $"Terminé — {doneCount} fichier(s) traité(s) sur {TotalCount}";
+        OnPropertyChanged(nameof(QueueSummaryText));
 
         IsRunning = false;
         _cts.Dispose();
@@ -422,6 +496,38 @@ public partial class VideoCompressorViewModel : ViewModelBase
             VideoProcessingOperation.ExportGif => "_gif",
             VideoProcessingOperation.SpeedUpAndExportGif => $"_x{SpeedMultiplier:0.##}_gif",
             _ => "_output"
+        };
+        OnPropertyChanged(nameof(SampleOutputPreview));
+    }
+
+    partial void OnPostfixChanged(string value) => OnPropertyChanged(nameof(SampleOutputPreview));
+    partial void OnUsePostfixChanged(bool value) => OnPropertyChanged(nameof(SampleOutputPreview));
+    partial void OnOutputFormatChanged(string value) => OnPropertyChanged(nameof(SampleOutputPreview));
+
+    public string BuildEquivalentCliCommand()
+    {
+        var inputs = Folders.Count > 0
+            ? string.Join(" ", Folders.Select(f => $"\"{f.FullName}\""))
+            : Jobs.Count > 0
+                ? string.Join(" ", Jobs.Take(3).Select(j => $"\"{j.InputPath}\""))
+                : "\"./videos\"";
+        var rec = IncludeSubfolders ? " --recursive" : string.Empty;
+        var suffix = UsePostfix ? $" --suffix \"{Postfix}\"" : " --no-suffix";
+        var subfolder = $" --output-subfolder \"{OutputSubfolderDisplay}\"";
+
+        return SelectedOperation.Operation switch
+        {
+            VideoProcessingOperation.SpeedUp =>
+                $"TidyMemo video speed {inputs} --factor {SpeedMultiplier.ToString(System.Globalization.CultureInfo.InvariantCulture)}{rec}{subfolder}{suffix}",
+            VideoProcessingOperation.Convert =>
+                $"TidyMemo video convert {inputs} --format {OutputFormat}{rec}{subfolder}{suffix}",
+            VideoProcessingOperation.ExportGif =>
+                $"TidyMemo video gif {inputs} --width {GifWidth} --fps {GifFps}{rec}{subfolder}{suffix}",
+            VideoProcessingOperation.SpeedUpAndExportGif =>
+                $"TidyMemo video gif {inputs} --width {GifWidth} --fps {GifFps} --speed {SpeedMultiplier.ToString(System.Globalization.CultureInfo.InvariantCulture)}{rec}{subfolder}{suffix}",
+            _ => UseAdvancedCompressionSettings
+                ? $"TidyMemo video compress {inputs} --crf {CustomCrf} --encoder-preset {CustomFfmpegPreset}{(SelectedVideoCodec.FfmpegEncoder is not null ? $" --codec {(SelectedVideoCodec.FfmpegEncoder == "libx265" ? "h265" : "h264")}" : "")}{rec}{subfolder}{suffix}"
+                : $"TidyMemo video compress {inputs} --preset \"{SelectedPreset.Name}\"{(SelectedVideoCodec.FfmpegEncoder is not null ? $" --codec {(SelectedVideoCodec.FfmpegEncoder == "libx265" ? "h265" : "h264")}" : "")}{rec}{subfolder}{suffix}"
         };
     }
 

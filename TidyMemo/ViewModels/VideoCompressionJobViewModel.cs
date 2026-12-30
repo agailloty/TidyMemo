@@ -71,15 +71,18 @@ public class VideoCompressionJobViewModel : ViewModelBase
             if (!SetProperty(ref _status, value)) return;
             StatusText = value switch
             {
-                VideoCompressionJobStatus.Queued      => "⏳ Queued",
-                VideoCompressionJobStatus.Processing  => "⟳ Processing...",
-                VideoCompressionJobStatus.Done        => $"✓ {ReductionText}",
-                VideoCompressionJobStatus.Failed      => "✗ Error",
-                VideoCompressionJobStatus.Skipped     => "— Skipped",
-                VideoCompressionJobStatus.Cancelled   => "✕ Cancelled",
+                VideoCompressionJobStatus.Queued      => "En attente",
+                VideoCompressionJobStatus.Processing  => "Encodage en cours…",
+                VideoCompressionJobStatus.Done        => string.IsNullOrEmpty(ReductionText) ? "Terminé" : $"Terminé · {ReductionText}",
+                VideoCompressionJobStatus.Failed      => "Erreur",
+                VideoCompressionJobStatus.Skipped     => "Ignoré",
+                VideoCompressionJobStatus.Cancelled   => "Annulé",
                 _                                     => string.Empty
             };
             OnPropertyChanged(nameof(IsProcessing));
+            OnPropertyChanged(nameof(IsDone));
+            OnPropertyChanged(nameof(IsFailed));
+            OnPropertyChanged(nameof(IsQueued));
             OnPropertyChanged(nameof(CanOpenOutputFolder));
             ((RelayCommand)OpenOutputFolderCommand).NotifyCanExecuteChanged();
         }
@@ -114,6 +117,9 @@ public class VideoCompressionJobViewModel : ViewModelBase
     }
 
     public bool IsProcessing => Status == VideoCompressionJobStatus.Processing;
+    public bool IsDone => Status == VideoCompressionJobStatus.Done;
+    public bool IsFailed => Status == VideoCompressionJobStatus.Failed;
+    public bool IsQueued => Status == VideoCompressionJobStatus.Queued;
     public bool CanOpenOutputFolder => Status == VideoCompressionJobStatus.Done && File.Exists(OutputPath);
 
     private void OpenOutputFolder()
