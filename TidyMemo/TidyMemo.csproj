@@ -17,6 +17,7 @@
 
     <ItemGroup>
         <AvaloniaResource Include="Assets\**" />
+        <EmbeddedResource Include="..\tools\exiftool-manifest.json" LogicalName="TidyMemo.exiftool-manifest.json" />
     </ItemGroup>
 	
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">

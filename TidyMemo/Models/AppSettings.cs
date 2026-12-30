@@ -3,6 +3,9 @@ namespace TidyMemo.Models;
 public class AppSettings
 {
     public string FfmpegPath { get; set; } = string.Empty;
+    public string ExifToolPath { get; set; } = string.Empty;
+    public bool ExifToolCreateBackups { get; set; } = false;
+    public bool ExifToolPreserveModifyDate { get; set; } = true;
     public string OutputSubfolderName { get; set; } = "Final";
     public bool IsVideoCompressionEnabled { get; set; } = false;
     public TransitionMode SlideshowTransitionMode { get; set; } = TransitionMode.None;

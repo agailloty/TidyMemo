@@ -361,3 +361,14 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local binary caches (e.g. ExifTool downloaded from tools/exiftool-manifest.json)
+.cache/
+tools/cache/
+tools/exiftool/
+**/exiftool_files/
+exiftool(-k).exe
+exiftool.exe
+Image-ExifTool-*.tar.gz
+exiftool-*_64.zip
+exiftool-*_32.zip

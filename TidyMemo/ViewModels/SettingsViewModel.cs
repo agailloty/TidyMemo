@@ -14,12 +14,34 @@ public partial class SettingsViewModel : ViewModelBase
     private readonly IDialogService _dialogService;
     private readonly AppSettings _appSettings;
     private readonly FfmpegDownloadService _ffmpegDownloadService;
+    private readonly ExifToolDownloadService _exifToolDownloadService;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFfmpegConfigured))]
     [NotifyPropertyChangedFor(nameof(IsVideoTabVisible))]
     [NotifyPropertyChangedFor(nameof(FfmpegConfigurationMessage))]
     private string _ffmpegPath = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsExifToolConfigured))]
+    [NotifyPropertyChangedFor(nameof(ExifToolConfigurationMessage))]
+    private string _exifToolPath = string.Empty;
+
+    [ObservableProperty]
+    private bool _exifToolCreateBackups;
+
+    [ObservableProperty]
+    private bool _exifToolPreserveModifyDate = true;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DownloadExifToolCommand))]
+    private bool _isDownloadingExifTool;
+
+    [ObservableProperty]
+    private double _exifToolDownloadProgress;
+
+    [ObservableProperty]
+    private string _exifToolDownloadStatus = string.Empty;
 
     [ObservableProperty]
     private string _outputSubfolderName = "Final";
@@ -41,13 +63,24 @@ public partial class SettingsViewModel : ViewModelBase
     public bool IsFfmpegConfigured =>
         !string.IsNullOrWhiteSpace(FfmpegPath) && File.Exists(FfmpegPath);
 
+    public bool IsExifToolConfigured =>
+        !string.IsNullOrWhiteSpace(ExifToolPath) && File.Exists(ExifToolPath);
+
     public bool IsVideoTabVisible => IsVideoCompressionEnabled && IsFfmpegConfigured;
 
     public string FfmpegConfigurationMessage => string.IsNullOrWhiteSpace(FfmpegPath)
         ? "No FFmpeg executable has been configured yet."
         : "The configured FFmpeg executable could not be found. Select another file or download it again.";
 
+    public string ExifToolConfigurationMessage => string.IsNullOrWhiteSpace(ExifToolPath)
+        ? "ExifTool is required to write EXIF/GPS metadata and read video tags. Download the verified release from the manifest or select an existing binary."
+        : "The configured ExifTool executable could not be found. Select another file or download it from the manifest.";
+
     public string DetectedPlatform => _ffmpegDownloadService.PlatformDescription;
+    public string ExifToolPlatformDescription => _exifToolDownloadService.PlatformDescription;
+    public string ExifToolManifestVersion => _exifToolDownloadService.ManifestVersion;
+    public string ExifToolCacheDirectory => _exifToolDownloadService.GetCacheRoot();
+
     public TransitionMode SlideshowTransitionMode => _appSettings.SlideshowTransitionMode;
     public string SlideshowTransitionId => _appSettings.SlideshowTransitionId;
     public double SlideshowTransitionDuration => _appSettings.SlideshowTransitionDuration;
@@ -60,16 +93,33 @@ public partial class SettingsViewModel : ViewModelBase
     public SettingsViewModel(
         SettingsService settingsService,
         IDialogService dialogService,
-        FfmpegDownloadService ffmpegDownloadService)
+        FfmpegDownloadService ffmpegDownloadService,
+        ExifToolDownloadService? exifToolDownloadService = null)
     {
         _settingsService = settingsService;
         _dialogService = dialogService;
         _appSettings = settingsService.Load();
         _ffmpegDownloadService = ffmpegDownloadService;
+        _exifToolDownloadService = exifToolDownloadService ?? new ExifToolDownloadService();
+
         // Assign backing fields directly to avoid triggering Save() during init
         _ffmpegPath = _appSettings.FfmpegPath;
+        _exifToolPath = _appSettings.ExifToolPath;
+        _exifToolCreateBackups = _appSettings.ExifToolCreateBackups;
+        _exifToolPreserveModifyDate = _appSettings.ExifToolPreserveModifyDate;
         _outputSubfolderName = _appSettings.OutputSubfolderName;
         _isVideoCompressionEnabled = _appSettings.IsVideoCompressionEnabled;
+
+        // Auto-discover cached or system exiftool if not yet configured
+        if (string.IsNullOrWhiteSpace(_exifToolPath) || !File.Exists(_exifToolPath))
+        {
+            var discovered = _exifToolDownloadService.TryFindCachedOrSystemExifTool();
+            if (!string.IsNullOrWhiteSpace(discovered))
+            {
+                _exifToolPath = discovered;
+                _appSettings.ExifToolPath = discovered;
+            }
+        }
     }
 
     private bool CanDownloadFfmpeg() => !IsDownloadingFfmpeg;
@@ -97,7 +147,53 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
+    private bool CanDownloadExifTool() => !IsDownloadingExifTool;
+
+    [RelayCommand(CanExecute = nameof(CanDownloadExifTool))]
+    private async Task DownloadExifToolAsync()
+    {
+        IsDownloadingExifTool = true;
+        ExifToolDownloadProgress = 0;
+        ExifToolDownloadStatus = $"Fetching verified ExifTool {ExifToolManifestVersion} for {ExifToolPlatformDescription}...";
+
+        try
+        {
+            var progress = new Progress<double>(value => ExifToolDownloadProgress = value * 100);
+            ExifToolPath = await _exifToolDownloadService.EnsureDownloadedAsync(progress);
+            ExifToolDownloadStatus = $"ExifTool {ExifToolManifestVersion} verified (SHA-256) and cached successfully.";
+        }
+        catch (Exception exception)
+        {
+            ExifToolDownloadStatus = $"Download failed: {exception.Message}";
+        }
+        finally
+        {
+            IsDownloadingExifTool = false;
+        }
+    }
+
+    [RelayCommand]
+    private void DetectExifTool()
+    {
+        var found = _exifToolDownloadService.TryFindCachedOrSystemExifTool();
+        if (!string.IsNullOrWhiteSpace(found))
+        {
+            ExifToolPath = found;
+            ExifToolDownloadStatus = $"Detected ExifTool at {found}";
+        }
+        else
+        {
+            ExifToolDownloadStatus = "No cached or system ExifTool installation found. Use Download to fetch it from the manifest.";
+        }
+    }
+
     partial void OnFfmpegPathChanged(string value) => PersistSettings();
+
+    partial void OnExifToolPathChanged(string value) => PersistSettings();
+
+    partial void OnExifToolCreateBackupsChanged(bool value) => PersistSettings();
+
+    partial void OnExifToolPreserveModifyDateChanged(bool value) => PersistSettings();
 
     partial void OnOutputSubfolderNameChanged(string value) => PersistSettings();
 
@@ -107,15 +203,28 @@ public partial class SettingsViewModel : ViewModelBase
     private async Task BrowseFfmpegAsync()
     {
         var path = await _dialogService.ShowFilePickerAsync(
-            "Sélectionner ffmpeg",
+            "Select ffmpeg",
             new[] { "*" });
         if (!string.IsNullOrEmpty(path))
             FfmpegPath = path;
     }
 
+    [RelayCommand]
+    private async Task BrowseExifToolAsync()
+    {
+        var path = await _dialogService.ShowFilePickerAsync(
+            "Select exiftool",
+            new[] { "*" });
+        if (!string.IsNullOrEmpty(path))
+            ExifToolPath = path;
+    }
+
     private void PersistSettings()
     {
         _appSettings.FfmpegPath = FfmpegPath;
+        _appSettings.ExifToolPath = ExifToolPath;
+        _appSettings.ExifToolCreateBackups = ExifToolCreateBackups;
+        _appSettings.ExifToolPreserveModifyDate = ExifToolPreserveModifyDate;
         _appSettings.OutputSubfolderName = OutputSubfolderName;
         _appSettings.IsVideoCompressionEnabled = IsVideoCompressionEnabled;
         _settingsService.Save(_appSettings);

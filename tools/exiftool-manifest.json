@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "tool": "exiftool",
+  "version": "13.71",
+  "homepage": "https://exiftool.org/",
+  "checksumSource": "https://exiftool.org/checksums.txt",
+  "license": "Artistic-1.0-Perl OR GPL-1.0-or-later",
+  "platforms": {
+    "win-x64": {
+      "description": "Windows x64",
+      "archiveType": "zip",
+      "archiveName": "exiftool-13.71_64.zip",
+      "sha256": "5f3fbd6803f8e5850aa7c998e3d482b7c3cd6bd2729d642cfa3d7fd85953bd09",
+      "executableRelativePath": "exiftool.exe",
+      "renameExecutableFrom": "exiftool(-k).exe",
+      "urls": [
+        "https://sourceforge.net/projects/exiftool/files/exiftool-13.71_64.zip/download",
+        "https://exiftool.org/exiftool-13.71_64.zip"
+      ]
+    },
+    "win-x86": {
+      "description": "Windows x86",
+      "archiveType": "zip",
+      "archiveName": "exiftool-13.71_32.zip",
+      "sha256": "7ca41832abf7fd2a0217ca5652dbfcd94e003cc8477074fb8b4eaf28d6e8ac8d",
+      "executableRelativePath": "exiftool.exe",
+      "renameExecutableFrom": "exiftool(-k).exe",
+      "urls": [
+        "https://sourceforge.net/projects/exiftool/files/exiftool-13.71_32.zip/download",
+        "https://exiftool.org/exiftool-13.71_32.zip"
+      ]
+    },
+    "osx-arm64": {
+      "description": "macOS Apple Silicon",
+      "archiveType": "tar.gz",
+      "archiveName": "Image-ExifTool-13.71.tar.gz",
+      "sha256": "1311af6c025f3bb998a73c874a29df5684e99b2aa2f6c6cac975fa5d287bff85",
+      "executableRelativePath": "exiftool",
+      "urls": [
+        "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.71.tar.gz/download",
+        "https://exiftool.org/Image-ExifTool-13.71.tar.gz"
+      ]
+    },
+    "osx-x64": {
+      "description": "macOS Intel",
+      "archiveType": "tar.gz",
+      "archiveName": "Image-ExifTool-13.71.tar.gz",
+      "sha256": "1311af6c025f3bb998a73c874a29df5684e99b2aa2f6c6cac975fa5d287bff85",
+      "executableRelativePath": "exiftool",
+      "urls": [
+        "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.71.tar.gz/download",
+        "https://exiftool.org/Image-ExifTool-13.71.tar.gz"
+      ]
+    },
+    "linux-x64": {
+      "description": "Linux x64",
+      "archiveType": "tar.gz",
+      "archiveName": "Image-ExifTool-13.71.tar.gz",
+      "sha256": "1311af6c025f3bb998a73c874a29df5684e99b2aa2f6c6cac975fa5d287bff85",
+      "executableRelativePath": "exiftool",
+      "urls": [
+        "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.71.tar.gz/download",
+        "https://exiftool.org/Image-ExifTool-13.71.tar.gz"
+      ]
+    },
+    "linux-arm64": {
+      "description": "Linux ARM64",
+      "archiveType": "tar.gz",
+      "archiveName": "Image-ExifTool-13.71.tar.gz",
+      "sha256": "1311af6c025f3bb998a73c874a29df5684e99b2aa2f6c6cac975fa5d287bff85",
+      "executableRelativePath": "exiftool",
+      "urls": [
+        "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.71.tar.gz/download",
+        "https://exiftool.org/Image-ExifTool-13.71.tar.gz"
+      ]
+    }
+  }
+}
