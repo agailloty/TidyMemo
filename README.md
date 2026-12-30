@@ -12,6 +12,8 @@ TidyMemo runs on Windows, macOS, and Linux and is licensed under the MIT License
 
 ## Features
 
+TidyMemo uses a **Studio workspace layout** (inspired by creative post-production tools such as DaVinci Resolve) with a real top menu bar (`Fichier`, `Édition`, `Affichage`, `Espace de travail`, `Outils`, `Aide`), keyboard shortcuts, collapsible panels, a bottom workspace dock (**Médias**, **EXIF & GPS**, **Vidéos**, **SlideTune**), a centralized Preferences modal (`Ctrl+,`), and Dark/Light Studio themes.
+
 ### Photo renaming and organization
 
 - Add one or several folders and optionally scan their subfolders.
@@ -79,19 +81,34 @@ suffix, and a completed result can be opened from the application.
   graphical interface.
 - Optionally use ImageMagick for enhanced background preparation.
 
-### Headless export
+### EXIF & GPS Editor
 
-A saved `.slidetune` project can be rendered without starting the GUI:
+- Inspect and edit GPS coordinates (decimal, DMS, Google Maps URLs, or interactive OpenStreetMap pin placement) and IPTC/XMP location fields on photos and videos.
+- Save, filter, import, and export favorite GPS places.
+- Synchronize photo and video timestamps with GPX, KML, and NMEA tracks (linear or nearest interpolation, timezone & clock drift correction).
+- Edit capture dates, apply batch time shifts, update descriptive EXIF/XMP metadata, and write custom ExifTool tags.
+
+### Command-line interface (full GUI parity)
+
+Starting TidyMemo without arguments opens the graphical Studio interface. Every workspace feature — photo renaming & EXIF tokens (`images`), EXIF/GPS editing, favorites & track sync (`exif`), batch video processing (`video`), SlideTune rendering & creation (`slideshow`), and toolchain configuration (`config`) — is also available from the command line with `--dry-run` and `--json` support:
+
+```shell
+TidyMemo --help
+TidyMemo images rename ./photos --recursive --pattern YYYY-MM-DD_HHMMSS --organize --dry-run
+TidyMemo exif sync-track ./photos --track hike.gpx --tz 2 --dry-run
+TidyMemo video compress ./videos --preset balanced --codec h265 --recursive
+TidyMemo slideshow create ./photos --output holiday.mp4 --transition fade --motion random
+TidyMemo config show --json
+```
+
+Legacy headless `.slidetune` rendering remains fully supported:
 
 ```powershell
 TidyMemo.exe "C:\projects\holiday.slidetune"
 TidyMemo.exe --render "C:\projects\holiday.slidetune" --output "C:\bench\run-01.mp4"
 ```
 
-FFmpeg is read from the existing TidyMemo settings. Progress and elapsed time
-are written to standard output. Exit code 0 means success, 1 export failure, 2
-invalid command line or configuration, and 130 cancellation with Ctrl+C.
-Starting TidyMemo without arguments opens the graphical interface.
+Exit code `0` means success, `1` execution failure, `2` invalid command line or configuration, and `130` cancellation with `Ctrl+C`. See the complete CLI reference in [docs/cli.md](docs/cli.md).
 
 ## Privacy and requirements
 
