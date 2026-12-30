@@ -11,86 +11,87 @@
 
     <Grid RowDefinitions="Auto,Auto,*,Auto">
 
-        <!-- ── Row 0: FFmpeg setup banner when missing ─────────────────── -->
+        <!-- ── Row 0: Responsive FFmpeg setup banner ───────────────────── -->
         <Border Grid.Row="0" Classes="warningCard" Margin="10 8 10 0"
                 IsVisible="{Binding !IsFfmpegConfigured}">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                 <TextBlock Grid.Column="0" Text="!" FontSize="20" FontWeight="Bold"
                            Foreground="{DynamicResource StudioWarningText}" VerticalAlignment="Top" />
-                <StackPanel Grid.Column="1" Spacing="2">
-                    <TextBlock Text="FFmpeg doit être configuré pour traiter vos vidéos" FontWeight="SemiBold" />
+                <StackPanel Grid.Column="1" Spacing="6">
+                    <TextBlock Text="{DynamicResource Video.Banner.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Settings.FfmpegConfigurationMessage}"
                                TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" FontSize="11.5" />
-                    <ProgressBar Minimum="0" Maximum="100" Height="4" Margin="0 4 0 0"
+                    <ProgressBar Minimum="0" Maximum="100" Height="4"
                                  Value="{Binding Settings.FfmpegDownloadProgress}"
                                  IsVisible="{Binding Settings.IsDownloadingFfmpeg}" />
                     <TextBlock Text="{Binding Settings.FfmpegDownloadStatus}"
                                IsVisible="{Binding !!Settings.FfmpegDownloadStatus}"
                                TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource StudioTextSecondary}" />
-                </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <Button Content="{Binding Settings.DetectedPlatform, StringFormat='Télécharger ({0})'}"
-                            Classes="studioPrimary"
-                            Command="{Binding Settings.DownloadFfmpegCommand}" />
-                    <Button Content="Parcourir…" Command="{Binding Settings.BrowseFfmpegCommand}" />
-                    <Button Content="Préférences" Command="{Binding OpenFfmpegSettingsCommand}" />
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="4">
+                        <Button Content="{DynamicResource Common.Download}" Classes="studioPrimary"
+                                Command="{Binding Settings.DownloadFfmpegCommand}" />
+                        <Button Content="{DynamicResource Common.Browse}" Command="{Binding Settings.BrowseFfmpegCommand}" />
+                        <Button Content="{DynamicResource Common.Preferences}" Command="{Binding OpenFfmpegSettingsCommand}" />
+                    </WrapPanel>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- ── Row 1: Contextual Studio Toolbar (Resolve Deliver Style) ── -->
+        <!-- ── Row 1: Responsive Wrapping Studio Toolbar ───────────────── -->
         <Border Grid.Row="1" Classes="studioToolbar">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <ToggleButton Classes="panelToggle" Content="▤ Préréglages"
-                                  IsChecked="{Binding ShowPresetsPanel, Mode=TwoWay}"
-                                  ToolTip.Tip="Afficher/Masquer les opérations et préréglages (F7)" />
-                    <ToggleButton Classes="panelToggle" Content="ⓘ Inspecteur"
-                                  IsChecked="{Binding ShowInspectorPanel, Mode=TwoWay}"
-                                  ToolTip.Tip="Afficher/Masquer l'Inspecteur encodage (F9)" />
-                </StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+                    <ToggleButton Classes="panelToggle" Content="{DynamicResource Video.Toggle.Presets}"
+                                  IsChecked="{Binding ShowPresetsPanel, Mode=TwoWay}" />
+                    <ToggleButton Classes="panelToggle" Content="{DynamicResource Video.Toggle.Inspector}"
+                                  IsChecked="{Binding ShowInspectorPanel, Mode=TwoWay}" />
+                    <Border Width="1" Height="18" Background="{DynamicResource StudioBorder}" Margin="2 0" />
+                    <Button Content="{DynamicResource Video.Btn.AddFile}" Command="{Binding AddFileCommand}" />
+                    <Button Content="{DynamicResource Images.Btn.AddFolder}" Command="{Binding AddFolderCommand}" />
+                    <CheckBox Content="{DynamicResource Exif.Chk.Subfolders}" IsChecked="{Binding IncludeSubfolders, Mode=TwoWay}"
+                              VerticalAlignment="Center" />
+                    <Button Content="{DynamicResource Video.Btn.ClearQueue}" IsEnabled="{Binding CanClear}" Command="{Binding ClearCommand}" />
+                </WrapPanel>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
-                            HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Button Content="+ Fichier" Command="{Binding AddFileCommand}" />
-                    <Button Content="+ Dossier" Command="{Binding AddFolderCommand}" />
-                    <CheckBox Content="Sous-dossiers" IsChecked="{Binding IncludeSubfolders, Mode=TwoWay}"
-                              VerticalAlignment="Center" Margin="4 0" />
-                    <Button Content="Vider la file" IsEnabled="{Binding CanClear}" Command="{Binding ClearCommand}" />
-                </StackPanel>
-
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center"
                                 IsVisible="{Binding IsRunning}">
                         <TextBlock Text="{Binding ProcessedCount}" FontWeight="SemiBold" />
                         <TextBlock Text="/" Foreground="{DynamicResource StudioTextMuted}" />
                         <TextBlock Text="{Binding TotalCount}" Foreground="{DynamicResource StudioTextSecondary}" />
-                        <TextBlock Text="terminés" Foreground="{DynamicResource StudioTextMuted}" FontSize="11" />
+                        <TextBlock Text="{DynamicResource Video.Label.Done}" Foreground="{DynamicResource StudioTextMuted}" FontSize="11" />
                     </StackPanel>
-                    <Button Content="Annuler" IsEnabled="{Binding IsRunning}" Command="{Binding CancelCommand}" />
+                    <Button Content="{DynamicResource Video.Btn.Cancel}" IsEnabled="{Binding IsRunning}" Command="{Binding CancelCommand}" />
                     <Button Content="{Binding ActionButtonText}" Classes="studioPrimary"
                             IsEnabled="{Binding CanStart}" Command="{Binding StartCommand}" />
-                </StackPanel>
+                </WrapPanel>
             </Grid>
         </Border>
 
-        <!-- ── Row 2: 3-Pane Deliver Workspace ─────────────────────────── -->
-        <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+        <!-- ── Row 2: Responsive 3-Pane Deliver Workspace ──────────────── -->
+        <Grid Grid.Row="2" x:Name="WorkspaceGrid">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="240" MinWidth="185" MaxWidth="360" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="240" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="295" MinWidth="240" MaxWidth="420" />
+            </Grid.ColumnDefinitions>
 
             <!-- LEFT PANE: Operations & Presets Library -->
-            <Border Grid.Column="0" Width="265" Classes="studioPanel"
+            <Border Grid.Column="0" Classes="studioPanel"
+                    HorizontalAlignment="Stretch"
                     BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 1 0"
                     IsVisible="{Binding ShowPresetsPanel}">
                 <Grid RowDefinitions="Auto,*">
                     <Border Grid.Row="0" Classes="studioPanelHeader">
-                        <TextBlock Text="OPÉRATIONS &amp; PRÉRÉGLAGES" Classes="panelTitle" />
+                        <TextBlock Text="{DynamicResource Video.Panel.Presets}" Classes="panelTitle" TextTrimming="CharacterEllipsis" />
                     </Border>
 
                     <ScrollViewer Grid.Row="1" Padding="10">
                         <StackPanel Spacing="12">
-                            <!-- Operations -->
                             <StackPanel Spacing="5">
-                                <TextBlock Text="OPÉRATION" Classes="panelTitle" Margin="2 0 0 2" />
+                                <TextBlock Text="{DynamicResource Video.Section.Operation}" Classes="panelTitle" Margin="2 0 0 2" />
                                 <ComboBox HorizontalAlignment="Stretch"
                                           ItemsSource="{Binding Operations}"
                                           SelectedItem="{Binding SelectedOperation, Mode=TwoWay}">
@@ -106,9 +107,8 @@
                                 </ComboBox>
                             </StackPanel>
 
-                            <!-- Quick Presets List (Compress mode) -->
-                            <StackPanel Spacing="6" IsVisible="{Binding IsCompressionMode}">
-                                <TextBlock Text="PRÉRÉGLAGES DE COMPRESSION" Classes="panelTitle" Margin="2 4 0 0" />
+                            <StackPanel Spacing="5" IsVisible="{Binding IsCompressionMode}">
+                                <TextBlock Text="{DynamicResource Video.Section.Presets}" Classes="panelTitle" Margin="2 4 0 0" />
                                 <ItemsControl ItemsSource="{Binding Presets}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:VideoCompressionPreset">
@@ -116,8 +116,8 @@
                                                     Command="{Binding $parent[UserControl].((vm:VideoCompressorViewModel)DataContext).SelectPresetCommand}"
                                                     CommandParameter="{Binding}">
                                                 <StackPanel Spacing="2">
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" />
-                                                    <TextBlock Text="{Binding Description}" FontSize="10.5"
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Description}" FontSize="10"
                                                                Foreground="{DynamicResource StudioTextMuted}"
                                                                TextWrapping="Wrap" />
                                                 </StackPanel>
@@ -127,10 +127,9 @@
                                 </ItemsControl>
                             </StackPanel>
 
-                            <!-- Loaded Source Folders -->
                             <StackPanel Spacing="5" IsVisible="{Binding !!Folders.Count}">
                                 <Separator Background="{DynamicResource StudioBorder}" />
-                                <TextBlock Text="DOSSIERS SOURCES" Classes="panelTitle" Margin="2 2 0 0" />
+                                <TextBlock Text="{DynamicResource Images.Panel.Folders}" Classes="panelTitle" Margin="2 2 0 0" />
                                 <ItemsControl ItemsSource="{Binding Folders}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="io:DirectoryInfo">
@@ -154,113 +153,98 @@
                 </Grid>
             </Border>
 
-            <GridSplitter Grid.Column="1" Classes="studioSplitter" Width="2" ResizeDirection="Columns"
+            <GridSplitter Grid.Column="1" Classes="studioSplitter" Width="3" ResizeDirection="Columns"
+                          ResizeBehavior="PreviousAndNext"
                           IsVisible="{Binding ShowPresetsPanel}" />
 
             <!-- CENTER PANE: Spacious Full-Height Render Queue -->
             <Grid Grid.Column="2" RowDefinitions="Auto,*" Background="{DynamicResource StudioBgBase}">
                 <Border Grid.Row="0" Classes="studioPanelHeader">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="FILE D'ATTENTE DE RENDU" Classes="panelTitle" VerticalAlignment="Center" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <TextBlock Grid.Column="0" Text="{DynamicResource Video.Panel.Queue}" Classes="panelTitle" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="1" Text="{Binding QueueSummaryText}"
-                                   FontSize="11" Foreground="{DynamicResource StudioTextSecondary}" />
+                                   FontSize="11" Foreground="{DynamicResource StudioTextSecondary}"
+                                   HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
                     </Grid>
                 </Border>
 
                 <Panel Grid.Row="1">
-                    <!-- Empty state -->
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10"
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="16"
                                 IsVisible="{Binding !Jobs.Count}">
-                        <TextBlock Text="File de rendu vide" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <TextBlock Text="Ajoutez des vidéos individuelles ou un dossier complet (MP4, MOV, AVI, MKV, WMV, FLV, M4V, WebM). Vos originaux ne sont jamais modifiés."
+                        <TextBlock Text="{DynamicResource Video.Queue.EmptyTitle}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <TextBlock Text="{DynamicResource Video.Queue.EmptyDesc}"
                                    Foreground="{DynamicResource StudioTextMuted}" TextWrapping="Wrap"
-                                   MaxWidth="440" TextAlignment="Center" />
-                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                            <Button Content="+ Ajouter un fichier" Classes="studioPrimary" Command="{Binding AddFileCommand}" />
-                            <Button Content="+ Ajouter un dossier" Command="{Binding AddFolderCommand}" />
-                        </StackPanel>
+                                   MaxWidth="420" TextAlignment="Center" />
+                        <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" HorizontalAlignment="Center">
+                            <Button Content="{DynamicResource Video.Btn.AddFileFull}" Classes="studioPrimary" Command="{Binding AddFileCommand}" />
+                            <Button Content="{DynamicResource Images.Btn.AddFolderFull}" Command="{Binding AddFolderCommand}" />
+                        </WrapPanel>
                     </StackPanel>
 
-                    <!-- Queue Rows -->
-                    <ListBox Classes="studioList" Padding="10" IsVisible="{Binding !!Jobs.Count}"
+                    <ListBox Classes="studioList" Padding="8" IsVisible="{Binding !!Jobs.Count}"
                              ItemsSource="{Binding Jobs}">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:VideoCompressionJobViewModel">
                                 <Border Background="{DynamicResource StudioBgToolbar}"
                                         BorderBrush="{DynamicResource StudioBorder}" BorderThickness="1"
-                                        CornerRadius="6" Padding="12 9" Margin="0 3">
-                                    <Grid ColumnDefinitions="36,*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
-                                        <!-- Media play thumbnail badge -->
-                                        <Button Grid.Column="0" Width="34" Height="34" Padding="0"
-                                                Command="{Binding OpenCommand}" ToolTip.Tip="Lire la vidéo">
-                                            <TextBlock Text="▶" FontSize="12" Foreground="{DynamicResource StudioAccentOrange}" />
+                                        CornerRadius="6" Padding="10 8" Margin="0 3">
+                                    <Grid ColumnDefinitions="34,*,Auto" ColumnSpacing="10">
+                                        <Button Grid.Column="0" Width="32" Height="32" Padding="0"
+                                                Command="{Binding OpenCommand}">
+                                            <TextBlock Text="▶" FontSize="11" Foreground="{DynamicResource StudioAccentOrange}" />
                                         </Button>
 
-                                        <!-- Filename + Preset + Live Status -->
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
-                                            <TextBlock Text="{Binding InputFilename}" FontWeight="SemiBold" FontSize="13"
+                                            <TextBlock Text="{Binding InputFilename}" FontWeight="SemiBold" FontSize="12.5"
                                                        TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding InputPath}" />
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="2">
                                                 <TextBlock Text="{Binding SelectedPreset.Name}" FontSize="11"
                                                            Foreground="{DynamicResource StudioTextMuted}" />
                                                 <TextBlock Text="·" Foreground="{DynamicResource StudioTextMuted}" FontSize="11" />
                                                 <TextBlock Text="{Binding StatusText}" FontSize="11"
                                                            Foreground="{DynamicResource StudioTextSecondary}"
                                                            ToolTip.Tip="{Binding ErrorMessage}" />
-                                            </StackPanel>
+                                            </WrapPanel>
                                             <ProgressBar IsIndeterminate="True" Height="3" Margin="0 2 0 0"
                                                          IsVisible="{Binding IsProcessing}" />
                                         </StackPanel>
 
-                                        <!-- Savings Badge when Done -->
-                                        <Border Grid.Column="2" Classes="pillSuccess" VerticalAlignment="Center"
-                                                IsVisible="{Binding IsDone}">
-                                            <TextBlock Text="{Binding ReductionText}" FontSize="11"
-                                                       Foreground="{DynamicResource StudioAccentSage}" />
-                                        </Border>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <Button Width="28" Height="28" Padding="0"
+                                                    IsEnabled="{Binding IsPresetEditable}"
+                                                    IsVisible="{Binding $parent[UserControl].((vm:VideoCompressorViewModel)DataContext).IsCompressionMode}"
+                                                    ToolTip.Tip="{Binding SelectedPreset.Name}" Content="⚙">
+                                                <Button.Flyout>
+                                                    <Flyout Placement="BottomEdgeAlignedRight">
+                                                        <StackPanel Width="240" Margin="6 4" Spacing="6">
+                                                            <TextBlock Text="{DynamicResource Video.Flyout.PresetTitle}" FontWeight="SemiBold" />
+                                                            <ComboBox HorizontalAlignment="Stretch"
+                                                                      ItemsSource="{Binding Presets}"
+                                                                      SelectedItem="{Binding SelectedPreset, Mode=TwoWay}">
+                                                                <ComboBox.ItemTemplate>
+                                                                    <DataTemplate x:DataType="models:VideoCompressionPreset">
+                                                                        <StackPanel Margin="0 2">
+                                                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                                            <TextBlock Text="{Binding Description}" FontSize="10"
+                                                                                       Foreground="{DynamicResource StudioTextMuted}" TextWrapping="Wrap" />
+                                                                        </StackPanel>
+                                                                    </DataTemplate>
+                                                                </ComboBox.ItemTemplate>
+                                                            </ComboBox>
+                                                        </StackPanel>
+                                                    </Flyout>
+                                                </Button.Flyout>
+                                            </Button>
 
-                                        <!-- Per-job preset flyout -->
-                                        <Button Grid.Column="3" Width="30" Height="30" Padding="0"
-                                                VerticalAlignment="Center"
-                                                IsEnabled="{Binding IsPresetEditable}"
-                                                IsVisible="{Binding $parent[UserControl].((vm:VideoCompressorViewModel)DataContext).IsCompressionMode}"
-                                                ToolTip.Tip="{Binding SelectedPreset.Name}" Content="⚙">
-                                            <Button.Flyout>
-                                                <Flyout Placement="BottomEdgeAlignedRight">
-                                                    <StackPanel Width="250" Margin="6 4" Spacing="6">
-                                                        <TextBlock Text="Préréglage pour ce fichier" FontWeight="SemiBold" />
-                                                        <ComboBox HorizontalAlignment="Stretch"
-                                                                  ItemsSource="{Binding Presets}"
-                                                                  SelectedItem="{Binding SelectedPreset, Mode=TwoWay}">
-                                                            <ComboBox.ItemTemplate>
-                                                                <DataTemplate x:DataType="models:VideoCompressionPreset">
-                                                                    <StackPanel Margin="0 2">
-                                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                                                        <TextBlock Text="{Binding Description}" FontSize="10"
-                                                                                   Foreground="{DynamicResource StudioTextMuted}" />
-                                                                    </StackPanel>
-                                                                </DataTemplate>
-                                                            </ComboBox.ItemTemplate>
-                                                        </ComboBox>
-                                                    </StackPanel>
-                                                </Flyout>
-                                            </Button.Flyout>
-                                        </Button>
+                                            <Button Width="28" Height="28" Padding="0"
+                                                    IsEnabled="{Binding CanOpenOutputFolder}"
+                                                    Command="{Binding OpenOutputFolderCommand}" Content="📂" />
 
-                                        <!-- Open output folder -->
-                                        <Button Grid.Column="4" Width="30" Height="30" Padding="0"
-                                                VerticalAlignment="Center"
-                                                IsEnabled="{Binding CanOpenOutputFolder}"
-                                                ToolTip.Tip="Ouvrir le dossier de sortie"
-                                                Command="{Binding OpenOutputFolderCommand}" Content="📂" />
-
-                                        <!-- Remove job -->
-                                        <Button Grid.Column="5" Classes="studioGhost" Width="28" Height="28" Padding="0"
-                                                VerticalAlignment="Center"
-                                                IsEnabled="{Binding IsPresetEditable}"
-                                                ToolTip.Tip="Retirer de la file"
-                                                Command="{Binding $parent[UserControl].((vm:VideoCompressorViewModel)DataContext).RemoveJobCommand}"
-                                                CommandParameter="{Binding}" Content="×" />
+                                            <Button Classes="studioGhost" Width="26" Height="26" Padding="0"
+                                                    IsEnabled="{Binding IsPresetEditable}"
+                                                    Command="{Binding $parent[UserControl].((vm:VideoCompressorViewModel)DataContext).RemoveJobCommand}"
+                                                    CommandParameter="{Binding}" Content="×" />
+                                        </StackPanel>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -269,28 +253,29 @@
                 </Panel>
             </Grid>
 
-            <GridSplitter Grid.Column="3" Classes="studioSplitter" Width="2" ResizeDirection="Columns"
+            <GridSplitter Grid.Column="3" Classes="studioSplitter" Width="3" ResizeDirection="Columns"
+                          ResizeBehavior="PreviousAndNext"
                           IsVisible="{Binding ShowInspectorPanel}" />
 
             <!-- RIGHT PANE: Encoding & Output Inspector -->
-            <Border Grid.Column="4" Width="310" Classes="studioPanel"
+            <Border Grid.Column="4" Classes="studioPanel"
+                    HorizontalAlignment="Stretch"
                     BorderBrush="{DynamicResource StudioBorder}" BorderThickness="1 0 0 0"
                     IsVisible="{Binding ShowInspectorPanel}">
                 <Grid RowDefinitions="Auto,Auto,*,Auto">
                     <Border Grid.Row="0" Classes="studioPanelHeader">
-                        <TextBlock Text="INSPECTEUR ENCODAGE" Classes="panelTitle" />
+                        <TextBlock Text="{DynamicResource Video.Panel.Inspector}" Classes="panelTitle" TextTrimming="CharacterEllipsis" />
                     </Border>
 
-                    <!-- Segmented Tabs -->
                     <Border Grid.Row="1" Background="{DynamicResource StudioBgToolbar}"
                             BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 0 1">
                         <UniformGrid Rows="1">
                             <Button Classes="inspectorTab" Classes.active="{Binding IsInspectorVideoTab}"
-                                    Content="Paramètres" Command="{Binding SelectInspectorTabCommand}" CommandParameter="0" />
+                                    Content="{DynamicResource Video.Tab.Settings}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="0" />
                             <Button Classes="inspectorTab" Classes.active="{Binding IsInspectorAdvancedTab}"
-                                    Content="Avancé" Command="{Binding SelectInspectorTabCommand}" CommandParameter="1" />
+                                    Content="{DynamicResource Video.Tab.Advanced}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="1" />
                             <Button Classes="inspectorTab" Classes.active="{Binding IsInspectorOutputTab}"
-                                    Content="Sortie" Command="{Binding SelectInspectorTabCommand}" CommandParameter="2" />
+                                    Content="{DynamicResource Video.Tab.Output}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="2" />
                         </UniformGrid>
                     </Border>
 
@@ -298,10 +283,9 @@
                         <Panel>
                             <!-- Tab 0: Main Parameters -->
                             <StackPanel Spacing="12" IsVisible="{Binding IsInspectorVideoTab}">
-                                <!-- Compression Mode -->
                                 <StackPanel Spacing="10" IsVisible="{Binding IsCompressionMode}">
                                     <StackPanel>
-                                        <TextBlock Text="Préréglage actif" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Video.Label.ActivePreset}" Classes="fieldLabel" />
                                         <ComboBox HorizontalAlignment="Stretch"
                                                   ItemsSource="{Binding Presets}"
                                                   SelectedItem="{Binding SelectedPreset, Mode=TwoWay}">
@@ -314,7 +298,7 @@
                                     </StackPanel>
 
                                     <StackPanel>
-                                        <TextBlock Text="Codec vidéo" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Video.Label.Codec}" Classes="fieldLabel" />
                                         <ComboBox HorizontalAlignment="Stretch"
                                                   ItemsSource="{Binding VideoCodecs}"
                                                   SelectedItem="{Binding SelectedVideoCodec, Mode=TwoWay}">
@@ -330,19 +314,20 @@
                                         </ComboBox>
                                     </StackPanel>
 
-                                    <ToggleSwitch Content="Réglages FFmpeg avancés"
-                                                  OnContent="Personnalisé" OffContent="Préréglage"
+                                    <ToggleSwitch Content="{DynamicResource Video.Toggle.Advanced}"
+                                                  OnContent="{DynamicResource Video.Toggle.Custom}"
+                                                  OffContent="{DynamicResource Video.Toggle.Preset}"
                                                   IsChecked="{Binding UseAdvancedCompressionSettings, Mode=TwoWay}" />
 
                                     <Border Classes="studioSection" IsVisible="{Binding IsAdvancedCompressionMode}">
                                         <StackPanel Spacing="8">
                                             <StackPanel>
-                                                <TextBlock Text="Qualité CRF (0 = sans perte · 51 = très léger)" Classes="fieldLabel" />
+                                                <TextBlock Text="{DynamicResource Video.Label.CrfHelp}" Classes="fieldLabel" TextWrapping="Wrap" />
                                                 <NumericUpDown Minimum="0" Maximum="51" Increment="1"
                                                                Value="{Binding CustomCrf, Mode=TwoWay}" />
                                             </StackPanel>
                                             <StackPanel>
-                                                <TextBlock Text="Preset encodeur" Classes="fieldLabel" />
+                                                <TextBlock Text="{DynamicResource Video.Label.EncoderPreset}" Classes="fieldLabel" />
                                                 <ComboBox HorizontalAlignment="Stretch"
                                                           ItemsSource="{Binding FfmpegPresets}"
                                                           SelectedItem="{Binding CustomFfmpegPreset, Mode=TwoWay}" />
@@ -351,111 +336,105 @@
                                     </Border>
                                 </StackPanel>
 
-                                <!-- Speed Mode -->
                                 <StackPanel Spacing="8" IsVisible="{Binding IsSpeedMode}">
-                                    <TextBlock Text="Facteur d'accélération" Classes="fieldLabel" />
+                                    <TextBlock Text="{DynamicResource Video.Label.SpeedFactor}" Classes="fieldLabel" />
                                     <NumericUpDown Minimum="1" Maximum="100" Increment="0.25" FormatString="0.##×"
                                                    Value="{Binding SpeedMultiplier, Mode=TwoWay}" />
-                                    <TextBlock Text="L'audio est accéléré de manière synchronisée lorsqu'une piste audio est présente."
-                                               FontSize="11" TextWrapping="Wrap"
+                                    <TextBlock Text="{DynamicResource Video.Help.Speed}" FontSize="11" TextWrapping="Wrap"
                                                Foreground="{DynamicResource StudioTextMuted}" />
                                 </StackPanel>
 
-                                <!-- Convert Mode -->
                                 <StackPanel Spacing="8" IsVisible="{Binding IsConvertMode}">
-                                    <TextBlock Text="Format conteneur de sortie" Classes="fieldLabel" />
+                                    <TextBlock Text="{DynamicResource Video.Label.OutputFormat}" Classes="fieldLabel" />
                                     <ComboBox HorizontalAlignment="Stretch"
                                               ItemsSource="{Binding OutputFormats}"
                                               SelectedItem="{Binding OutputFormat, Mode=TwoWay}" />
                                 </StackPanel>
 
-                                <!-- GIF Mode -->
                                 <Border Classes="studioSection" IsVisible="{Binding IsGifMode}">
                                     <StackPanel Spacing="8">
-                                        <TextBlock Text="PARAMÈTRES GIF" Classes="panelTitle" />
+                                        <TextBlock Text="{DynamicResource Video.Section.Gif}" Classes="panelTitle" />
                                         <StackPanel>
-                                            <TextBlock Text="Largeur maximale (px)" Classes="fieldLabel" />
+                                            <TextBlock Text="{DynamicResource Video.Label.GifWidth}" Classes="fieldLabel" />
                                             <ComboBox HorizontalAlignment="Stretch"
                                                       ItemsSource="{Binding GifWidths}"
                                                       SelectedItem="{Binding GifWidth, Mode=TwoWay}" />
                                         </StackPanel>
                                         <StackPanel>
-                                            <TextBlock Text="Images par seconde (FPS)" Classes="fieldLabel" />
+                                            <TextBlock Text="{DynamicResource Video.Label.GifFps}" Classes="fieldLabel" />
                                             <ComboBox HorizontalAlignment="Stretch"
                                                       ItemsSource="{Binding GifFrameRates}"
                                                       SelectedItem="{Binding GifFps, Mode=TwoWay}" />
                                         </StackPanel>
-                                        <TextBlock Text="Palette 256 couleurs optimisée, ratio préservé, piste audio retirée."
-                                                   FontSize="11" TextWrapping="Wrap"
+                                        <TextBlock Text="{DynamicResource Video.Help.Gif}" FontSize="11" TextWrapping="Wrap"
                                                    Foreground="{DynamicResource StudioTextMuted}" />
                                     </StackPanel>
                                 </Border>
 
                                 <Separator Background="{DynamicResource StudioBorder}" />
 
-                                <!-- Quick Output Summary -->
                                 <StackPanel Spacing="6">
-                                    <TextBlock Text="FICHIER DE SORTIE" Classes="panelTitle" />
-                                    <CheckBox Content="Ajouter un suffixe au nom"
+                                    <TextBlock Text="{DynamicResource Video.Section.OutputFile}" Classes="panelTitle" />
+                                    <CheckBox Content="{DynamicResource Video.Chk.Suffix}"
                                               IsChecked="{Binding UsePostfix, Mode=TwoWay}" />
                                     <TextBox Text="{Binding Postfix, Mode=TwoWay}"
                                              IsVisible="{Binding UsePostfix}"
-                                             PlaceholderText="ex. V" />
+                                             PlaceholderText="V" />
                                     <Border Classes="studioSection" Padding="8">
                                         <StackPanel Spacing="2">
-                                            <TextBlock Text="{Binding OutputSubfolderDisplay, StringFormat='Sous-dossier : {0}/'}"
+                                            <TextBlock Text="{Binding OutputSubfolderDisplay, StringFormat='{}{0}/'}"
                                                        FontSize="11" Foreground="{DynamicResource StudioTextSecondary}" />
                                             <TextBlock Text="{Binding SampleOutputPreview}" Classes="mono"
+                                                       TextTrimming="CharacterEllipsis"
                                                        Foreground="{DynamicResource StudioAccentSage}" />
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
                             </StackPanel>
 
-                            <!-- Tab 1: Advanced FFmpeg -->
+                            <!-- Tab 1: Advanced -->
                             <StackPanel Spacing="12" IsVisible="{Binding IsInspectorAdvancedTab}">
-                                <TextBlock Text="Contrôle fin FFmpeg" FontWeight="SemiBold" />
-                                <ToggleSwitch Content="Activer CRF &amp; Preset manuels"
-                                              OnContent="Activé" OffContent="Désactivé"
+                                <TextBlock Text="{DynamicResource Video.Adv.Title}" FontWeight="SemiBold" />
+                                <ToggleSwitch Content="{DynamicResource Video.Adv.Toggle}"
+                                              OnContent="{DynamicResource Common.On}" OffContent="{DynamicResource Common.Off}"
                                               IsEnabled="{Binding IsCompressionMode}"
                                               IsChecked="{Binding UseAdvancedCompressionSettings, Mode=TwoWay}" />
                                 <StackPanel IsEnabled="{Binding IsCompressionMode}">
-                                    <TextBlock Text="CRF (0–51)" Classes="fieldLabel" />
+                                    <TextBlock Text="CRF (0 to 51)" Classes="fieldLabel" />
                                     <NumericUpDown Minimum="0" Maximum="51" Increment="1"
                                                    Value="{Binding CustomCrf, Mode=TwoWay}" />
                                 </StackPanel>
                                 <StackPanel IsEnabled="{Binding IsCompressionMode}">
-                                    <TextBlock Text="Vitesse d'encodage (preset)" Classes="fieldLabel" />
+                                    <TextBlock Text="{DynamicResource Video.Label.EncoderPreset}" Classes="fieldLabel" />
                                     <ComboBox HorizontalAlignment="Stretch"
                                               ItemsSource="{Binding FfmpegPresets}"
                                               SelectedItem="{Binding CustomFfmpegPreset, Mode=TwoWay}" />
                                 </StackPanel>
-                                <TextBlock Text="Un CRF plus élevé produit un fichier plus léger. Un preset plus lent (slow, slower) optimise la compression au prix d'un encodage plus long."
-                                           FontSize="11" TextWrapping="Wrap"
+                                <TextBlock Text="{DynamicResource Video.Adv.Help}" FontSize="11" TextWrapping="Wrap"
                                            Foreground="{DynamicResource StudioTextMuted}" />
                             </StackPanel>
 
                             <!-- Tab 2: Output -->
                             <StackPanel Spacing="12" IsVisible="{Binding IsInspectorOutputTab}">
-                                <TextBlock Text="Destination &amp; Nommage" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource Video.Out.Title}" FontWeight="SemiBold" />
                                 <StackPanel>
-                                    <TextBlock Text="Sous-dossier de sortie (dans le dossier source)" Classes="fieldLabel" />
+                                    <TextBlock Text="{DynamicResource Video.Out.Subfolder}" Classes="fieldLabel" TextWrapping="Wrap" />
                                     <TextBox Text="{Binding Settings.OutputSubfolderName, Mode=TwoWay}" PlaceholderText="Final" />
                                 </StackPanel>
-                                <CheckBox Content="Ajouter un suffixe au fichier généré"
+                                <CheckBox Content="{DynamicResource Video.Chk.Suffix}"
                                           IsChecked="{Binding UsePostfix, Mode=TwoWay}" />
                                 <StackPanel IsVisible="{Binding UsePostfix}">
-                                    <TextBlock Text="Suffixe" Classes="fieldLabel" />
+                                    <TextBlock Text="{DynamicResource Video.Out.SuffixLabel}" Classes="fieldLabel" />
                                     <TextBox Text="{Binding Postfix, Mode=TwoWay}" />
                                 </StackPanel>
                                 <Border Classes="studioSection" Padding="10">
                                     <StackPanel Spacing="3">
-                                        <TextBlock Text="Exemple de sortie :" FontSize="11"
+                                        <TextBlock Text="{DynamicResource Video.Out.SampleLabel}" FontSize="11"
                                                    Foreground="{DynamicResource StudioTextMuted}" />
                                         <TextBlock Text="{Binding SampleOutputPreview}" Classes="mono"
+                                                   TextTrimming="CharacterEllipsis"
                                                    Foreground="{DynamicResource StudioAccentSage}" />
-                                        <TextBlock Text="Les fichiers originaux ne sont jamais écrasés et les dates système sont préservées."
-                                                   FontSize="10.5" TextWrapping="Wrap"
+                                        <TextBlock Text="{DynamicResource Video.Out.SafeNote}" FontSize="10.5" TextWrapping="Wrap"
                                                    Foreground="{DynamicResource StudioTextMuted}" Margin="0 4 0 0" />
                                     </StackPanel>
                                 </Border>
@@ -465,9 +444,9 @@
 
                     <Border Grid.Row="3" Background="{DynamicResource StudioBgCard}"
                             BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 1 0 0"
-                            Padding="10 8">
-                        <TextBlock Text="Originaux jamais modifiés · Métadonnées préservées"
-                                   FontSize="11" Foreground="{DynamicResource StudioTextMuted}" />
+                            Padding="10 7">
+                        <TextBlock Text="{DynamicResource Video.Footer.Note}" FontSize="10.5" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource StudioTextMuted}" />
                     </Border>
                 </Grid>
             </Border>

@@ -8,100 +8,114 @@
 
     <Grid RowDefinitions="Auto,*,Auto">
 
-        <!-- ── Row 0: Contextual Studio Toolbar ────────────────────────── -->
+        <!-- ── Row 0: Responsive Wrapping Studio Toolbar ───────────────── -->
         <Border Grid.Row="0" Classes="studioToolbar">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
-                            IsVisible="{Binding IsProjectOpen}">
-                    <ToggleButton Classes="panelToggle" Content="▤ Médias"
-                                  IsChecked="{Binding ShowMediaPool, Mode=TwoWay}"
-                                  ToolTip.Tip="Afficher/Masquer le Pool d'images (F7)" />
-                    <ToggleButton Classes="panelToggle" Content="═ Timeline"
-                                  IsChecked="{Binding ShowTimeline, Mode=TwoWay}"
-                                  ToolTip.Tip="Afficher/Masquer la Timeline (F8)" />
-                    <ToggleButton Classes="panelToggle" Content="ⓘ Inspecteur"
-                                  IsChecked="{Binding ShowInspector, Mode=TwoWay}"
-                                  ToolTip.Tip="Afficher/Masquer l'Inspecteur (F9)" />
-                </StackPanel>
-
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
-                            HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Button Content="Nouveau" Command="{Binding NewProjectCommand}" />
-                    <Button Content="Ouvrir…" Command="{Binding OpenProjectCommand}" />
-                    <Button Content="Enregistrer" Command="{Binding SaveProjectCommand}"
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+                    <ToggleButton Classes="panelToggle" Content="{DynamicResource Slide.Toggle.Media}"
+                                  IsVisible="{Binding IsProjectOpen}"
+                                  IsChecked="{Binding ShowMediaPool, Mode=TwoWay}" />
+                    <ToggleButton Classes="panelToggle" Content="{DynamicResource Slide.Toggle.Timeline}"
+                                  IsVisible="{Binding IsProjectOpen}"
+                                  IsChecked="{Binding ShowTimeline, Mode=TwoWay}" />
+                    <ToggleButton Classes="panelToggle" Content="{DynamicResource Slide.Toggle.Inspector}"
+                                  IsVisible="{Binding IsProjectOpen}"
+                                  IsChecked="{Binding ShowInspector, Mode=TwoWay}" />
+                    <Border Width="1" Height="18" Background="{DynamicResource StudioBorder}" Margin="2 0"
                             IsVisible="{Binding IsProjectOpen}" />
-                    <Button Content="Enregistrer sous…" Command="{Binding SaveProjectAsCommand}"
+                    <Button Content="{DynamicResource Slide.Btn.New}" Command="{Binding NewProjectCommand}" />
+                    <Button Content="{DynamicResource Slide.Btn.Open}" Command="{Binding OpenProjectCommand}" />
+                    <Button Content="{DynamicResource Slide.Btn.Save}" Command="{Binding SaveProjectCommand}"
+                            IsVisible="{Binding IsProjectOpen}" />
+                    <Button Content="{DynamicResource Slide.Btn.SaveAs}" Command="{Binding SaveProjectAsCommand}"
                             IsVisible="{Binding IsProjectOpen}" />
                     <Border Classes="pill" VerticalAlignment="Center" IsVisible="{Binding IsProjectOpen}">
-                        <TextBlock Text="{Binding ProjectTitle}" FontSize="11.5" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding ProjectTitle}" FontSize="11" FontWeight="SemiBold"
                                    Foreground="{DynamicResource StudioTextPrimary}" />
                     </Border>
                     <Border Classes="pill" VerticalAlignment="Center" IsVisible="{Binding IsProjectOpen}">
                         <TextBlock Text="{Binding ImageCountText}" FontSize="11"
                                    Foreground="{DynamicResource StudioTextSecondary}" />
                     </Border>
-                </StackPanel>
+                </WrapPanel>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
-                            IsVisible="{Binding IsProjectOpen}">
-                    <Button Content="{Binding OutputFileNameDisplay}" Command="{Binding ChooseOutputCommand}"
-                            ToolTip.Tip="Choisir le fichier vidéo MP4 de sortie" />
-                    <Button Content="Annuler" IsVisible="{Binding IsRunning}" Command="{Binding CancelCommand}" />
-                    <Button Content="Ouvrir" Command="{Binding OpenOutputCommand}"
-                            ToolTip.Tip="Lire le diaporama généré" />
-                    <Button Content="▶ Exporter MP4" Classes="studioPrimary"
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center"
+                           IsVisible="{Binding IsProjectOpen}">
+                    <Button Content="{Binding OutputFileNameDisplay}" MaxWidth="180" Command="{Binding ChooseOutputCommand}" />
+                    <Button Content="{DynamicResource Video.Btn.Cancel}" IsVisible="{Binding IsRunning}" Command="{Binding CancelCommand}" />
+                    <Button Content="{DynamicResource Slide.Btn.OpenOutput}" Command="{Binding OpenOutputCommand}" />
+                    <Button Content="{DynamicResource Slide.Btn.ExportMp4}" Classes="studioPrimary"
                             Command="{Binding CreateCommand}" />
-                </StackPanel>
+                </WrapPanel>
             </Grid>
         </Border>
 
         <!-- ── Row 1: Project Gate OR 4-Zone Cut/Edit Studio ───────────── -->
         <Panel Grid.Row="1">
 
-            <!-- Project Launcher when no project is open -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="20" HorizontalAlignment="Center"
-                  VerticalAlignment="Center" MaxWidth="860" IsVisible="{Binding !IsProjectOpen}" Margin="24">
-                <Border Grid.Column="0" Classes="studioSection" Padding="28" MinWidth="360" MinHeight="220">
-                    <StackPanel Spacing="12" VerticalAlignment="Center">
-                        <TextBlock Text="01 · CRÉER" Classes="sectionEyebrow" />
-                        <TextBlock Text="Nouveau projet SlideTune" FontSize="22" FontWeight="Bold" />
-                        <TextBlock Text="Démarrez un nouveau diaporama MP4 avec timeline, transitions FFmpeg, Photo Motion et musique de fond."
-                                   TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
-                        <TextBlock Text="Le projet est enregistré au format .slidetune (également rendable en CLI)."
-                                   TextWrapping="Wrap" Foreground="{DynamicResource StudioTextMuted}" FontSize="11" />
-                        <Button Content="Créer un projet…" Classes="studioPrimary" Command="{Binding NewProjectCommand}"
-                                HorizontalAlignment="Left" Margin="0 10 0 0" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="1" Classes="studioSection" Padding="28" MinWidth="360" MinHeight="220">
-                    <StackPanel Spacing="12" VerticalAlignment="Center">
-                        <TextBlock Text="02 · REPRENDRE" Classes="sectionEyebrow" />
-                        <TextBlock Text="Ouvrir un projet existant" FontSize="22" FontWeight="Bold" />
-                        <TextBlock Text="Rechargez un fichier .slidetune avec toutes vos diapositives, leur ordre, les effets et les paramètres d'export."
-                                   TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
-                        <Button Content="Ouvrir un projet…" Command="{Binding OpenProjectCommand}"
-                                HorizontalAlignment="Left" Margin="0 10 0 0" />
-                    </StackPanel>
-                </Border>
-            </Grid>
+            <!-- Responsive Project Launcher -->
+            <ScrollViewer IsVisible="{Binding !IsProjectOpen}" Padding="20">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="16" HorizontalAlignment="Center"
+                      VerticalAlignment="Center" MaxWidth="820">
+                    <Border Grid.Column="0" Classes="studioSection" Padding="24" MinWidth="260" MinHeight="200">
+                        <StackPanel Spacing="10" VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource Slide.Gate.NewEyebrow}" Classes="sectionEyebrow" />
+                            <TextBlock Text="{DynamicResource Slide.Gate.NewTitle}" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" />
+                            <TextBlock Text="{DynamicResource Slide.Gate.NewDesc}"
+                                       TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
+                            <TextBlock Text="{DynamicResource Slide.Gate.NewHint}"
+                                       TextWrapping="Wrap" Foreground="{DynamicResource StudioTextMuted}" FontSize="11" />
+                            <Button Content="{DynamicResource Slide.Gate.NewBtn}" Classes="studioPrimary" Command="{Binding NewProjectCommand}"
+                                    HorizontalAlignment="Left" Margin="0 8 0 0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Classes="studioSection" Padding="24" MinWidth="260" MinHeight="200">
+                        <StackPanel Spacing="10" VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource Slide.Gate.OpenEyebrow}" Classes="sectionEyebrow" />
+                            <TextBlock Text="{DynamicResource Slide.Gate.OpenTitle}" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" />
+                            <TextBlock Text="{DynamicResource Slide.Gate.OpenDesc}"
+                                       TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
+                            <Button Content="{DynamicResource Slide.Gate.OpenBtn}" Command="{Binding OpenProjectCommand}"
+                                    HorizontalAlignment="Left" Margin="0 8 0 0" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </ScrollViewer>
 
-            <!-- 4-Zone Studio Workspace (Resolve Cut/Edit Inspired) -->
-            <Grid ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding IsProjectOpen}">
+            <!-- 4-Zone Studio Workspace with Pixel/Star GridSplitter guards -->
+            <Grid x:Name="WorkspaceGrid" IsVisible="{Binding IsProjectOpen}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="340" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="310" MinWidth="250" MaxWidth="440" />
+                </Grid.ColumnDefinitions>
 
-                <!-- LEFT + CENTER STACK: (Top: Pool + Monitor) / (Bottom: Horizontal Timeline) -->
-                <Grid Grid.Column="0" RowDefinitions="*,Auto,Auto">
+                <!-- LEFT + CENTER STACK -->
+                <Grid Grid.Column="0" x:Name="TimelineGrid">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" MinHeight="180" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="156" MinHeight="120" MaxHeight="260" />
+                    </Grid.RowDefinitions>
 
-                    <!-- TOP ROW: Media Pool (left) + Live Monitor (center) -->
-                    <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*">
+                    <!-- TOP ROW: Media Pool + Live Monitor -->
+                    <Grid Grid.Row="0" x:Name="TopStageGrid">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="235" MinWidth="175" MaxWidth="360" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" MinWidth="200" />
+                        </Grid.ColumnDefinitions>
 
                         <!-- Pool d'images -->
-                        <Border Grid.Column="0" Width="265" Classes="studioPanel"
+                        <Border Grid.Column="0" Classes="studioPanel"
+                                HorizontalAlignment="Stretch"
                                 BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 1 0"
                                 IsVisible="{Binding ShowMediaPool}">
                             <Grid RowDefinitions="Auto,Auto,*,Auto">
                                 <Border Grid.Row="0" Classes="studioPanelHeader">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Text="POOL D'IMAGES" Classes="panelTitle" VerticalAlignment="Center" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <TextBlock Text="{DynamicResource Slide.Panel.ImagePool}" Classes="panelTitle"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Text="{Binding Images.Count}" FontSize="11"
                                                    Foreground="{DynamicResource StudioTextMuted}" />
                                     </Grid>
@@ -110,47 +124,45 @@
                                 <Border Grid.Row="1" Padding="8" Background="{DynamicResource StudioBgPanel}">
                                     <StackPanel Spacing="6">
                                         <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-                                            <Button Grid.Column="0" Content="+ Photos" Classes="studioPrimary"
+                                            <Button Grid.Column="0" Content="{DynamicResource Slide.Btn.AddPhotos}" Classes="studioPrimary"
                                                     HorizontalAlignment="Stretch" Command="{Binding AddImagesCommand}" />
-                                            <Button Grid.Column="1" Content="+ Dossier"
+                                            <Button Grid.Column="1" Content="{DynamicResource Images.Btn.AddFolder}"
                                                     HorizontalAlignment="Stretch" Command="{Binding AddFolderCommand}" />
                                         </Grid>
-                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-                                            <CheckBox Grid.Column="0" Content="Sous-dossiers" FontSize="11"
-                                                      IsChecked="{Binding IncludeSubfolders, Mode=TwoWay}" VerticalAlignment="Center" />
-                                            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
-                                                      ItemsSource="{Binding SortModes}"
-                                                      SelectedItem="{Binding SelectedSortMode, Mode=TwoWay}" />
-                                        </Grid>
+                                        <CheckBox Content="{DynamicResource Exif.Chk.Subfolders}" FontSize="11"
+                                                  IsChecked="{Binding IncludeSubfolders, Mode=TwoWay}" />
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding SortModes}"
+                                                  SelectedItem="{Binding SelectedSortMode, Mode=TwoWay}" />
                                     </StackPanel>
                                 </Border>
 
-                                <ListBox Grid.Row="2" Classes="studioList" Padding="6"
+                                <ListBox Grid.Row="2" Classes="studioList" Padding="4"
                                          ItemsSource="{Binding Images}"
                                          SelectedItem="{Binding SelectedSlide, Mode=TwoWay}">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate x:DataType="vm:SlideshowItemViewModel">
-                                            <Grid ColumnDefinitions="22,42,*,Auto,Auto,Auto" ColumnSpacing="4" Margin="0 2">
-                                                <TextBlock Grid.Column="0" Text="{Binding Position}" FontSize="10.5"
+                                            <Grid ColumnDefinitions="20,36,*,Auto,Auto,Auto" ColumnSpacing="3" Margin="0 2">
+                                                <TextBlock Grid.Column="0" Text="{Binding Position}" FontSize="10"
                                                            Foreground="{DynamicResource StudioTextMuted}" VerticalAlignment="Center" />
-                                                <Border Grid.Column="1" Width="40" Height="28" CornerRadius="3"
+                                                <Border Grid.Column="1" Width="34" Height="24" CornerRadius="3"
                                                         Background="{DynamicResource StudioBgElevated}" ClipToBounds="True">
                                                     <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
                                                 </Border>
                                                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="2 0">
-                                                    <TextBlock Text="{Binding FileName}" FontSize="11.5"
+                                                    <TextBlock Text="{Binding FileName}" FontSize="11"
                                                                ToolTip.Tip="{Binding Path}"
                                                                TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding DurationBadge}" FontSize="9.5"
+                                                    <TextBlock Text="{Binding DurationBadge}" FontSize="9"
                                                                Foreground="{DynamicResource StudioTextMuted}" />
                                                 </StackPanel>
-                                                <Button Grid.Column="3" Classes="studioGhost" Content="↑" Width="22" Height="22" Padding="0"
+                                                <Button Grid.Column="3" Classes="studioGhost" Content="↑" Width="20" Height="20" Padding="0"
                                                         Command="{Binding $parent[UserControl].((vm:SlideshowViewModel)DataContext).MoveUpCommand}"
                                                         CommandParameter="{Binding}" />
-                                                <Button Grid.Column="4" Classes="studioGhost" Content="↓" Width="22" Height="22" Padding="0"
+                                                <Button Grid.Column="4" Classes="studioGhost" Content="↓" Width="20" Height="20" Padding="0"
                                                         Command="{Binding $parent[UserControl].((vm:SlideshowViewModel)DataContext).MoveDownCommand}"
                                                         CommandParameter="{Binding}" />
-                                                <Button Grid.Column="5" Classes="studioGhost" Content="×" Width="22" Height="22" Padding="0"
+                                                <Button Grid.Column="5" Classes="studioGhost" Content="×" Width="20" Height="20" Padding="0"
                                                         Command="{Binding $parent[UserControl].((vm:SlideshowViewModel)DataContext).RemoveImageCommand}"
                                                         CommandParameter="{Binding}" />
                                             </Grid>
@@ -159,64 +171,61 @@
                                 </ListBox>
 
                                 <Border Grid.Row="3" Padding="8 6" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 1 0 0">
-                                    <Button Content="Fermer / Réinitialiser le projet" HorizontalAlignment="Stretch"
+                                    <Button Content="{DynamicResource Slide.Btn.CloseProject}" HorizontalAlignment="Stretch"
                                             FontSize="11" Command="{Binding ClearCommand}" />
                                 </Border>
                             </Grid>
                         </Border>
 
-                        <GridSplitter Grid.Column="1" Classes="studioSplitter" Width="2" ResizeDirection="Columns"
+                        <GridSplitter Grid.Column="1" Classes="studioSplitter" Width="3" ResizeDirection="Columns"
+                                      ResizeBehavior="PreviousAndNext"
                                       IsVisible="{Binding ShowMediaPool}" />
 
                         <!-- MONITEUR D'APERÇU -->
                         <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto" Background="{DynamicResource StudioBgCanvas}">
                             <Border Grid.Row="0" Classes="studioPanelHeader">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Text="MONITEUR" Classes="panelTitle" VerticalAlignment="Center" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBlock Text="{DynamicResource Slide.Panel.Monitor}" Classes="panelTitle" VerticalAlignment="Center" />
                                     <Border Grid.Column="1" Classes="pillOrange" Padding="7 2">
-                                        <TextBlock Text="{Binding ActiveMotionBadge}" FontSize="10.5"
+                                        <TextBlock Text="{Binding ActiveMotionBadge}" FontSize="10"
                                                    Foreground="{DynamicResource StudioAccentOrange}" />
                                     </Border>
                                 </Grid>
                             </Border>
 
-                            <!-- Matte Canvas Stage -->
-                            <Grid Grid.Row="1" Margin="18 14">
+                            <Grid Grid.Row="1" Margin="14 10">
                                 <Border CornerRadius="6" Background="#0A0C0E"
                                         BorderBrush="{DynamicResource StudioBorder}" BorderThickness="1"
                                         ClipToBounds="True">
                                     <Panel>
                                         <Image Source="{Binding SelectedSlidePreview}" Stretch="Uniform"
-                                               Margin="14"
+                                               Margin="12"
                                                IsVisible="{Binding SelectedSlidePreview, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8"
+                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" Margin="12"
                                                     IsVisible="{Binding !HasImages}">
-                                            <TextBlock Text="Ajoutez des photos pour prévisualiser votre séquence"
+                                            <TextBlock Text="{DynamicResource Slide.Monitor.Empty}" TextWrapping="Wrap" TextAlignment="Center"
                                                        Foreground="{DynamicResource StudioTextMuted}" />
-                                            <Button Content="+ Ajouter des photos" Classes="studioPrimary"
+                                            <Button Content="{DynamicResource Slide.Monitor.AddPhotos}" Classes="studioPrimary"
                                                     HorizontalAlignment="Center" Command="{Binding AddImagesCommand}" />
                                         </StackPanel>
                                     </Panel>
                                 </Border>
                             </Grid>
 
-                            <!-- Transport & Timecode Bar -->
+                            <!-- Responsive Wrapping Transport & Timecode Bar -->
                             <Border Grid.Row="2" Background="{DynamicResource StudioBgToolbar}"
                                     BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 1 0 0"
-                                    Padding="12 6">
-                                <Grid ColumnDefinitions="*,Auto,*">
-                                    <TextBlock Grid.Column="0" Text="{Binding MonitorResolutionBadge}"
-                                               FontSize="11" Foreground="{DynamicResource StudioTextMuted}"
-                                               VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedSlideTimecodeText}"
-                                               Classes="mono" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource StudioTextPrimary}"
-                                               VerticalAlignment="Center" />
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
-                                                HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding SelectedSlidePositionText}" FontSize="11"
-                                                   Foreground="{DynamicResource StudioTextSecondary}"
-                                                   VerticalAlignment="Center" Margin="0 0 6 0" />
+                                    Padding="10 5">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="10" LineSpacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding MonitorResolutionBadge}" FontSize="10.5"
+                                                   Foreground="{DynamicResource StudioTextMuted}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding SelectedSlideTimecodeText}" Classes="mono" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource StudioTextPrimary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding SelectedSlidePositionText}" FontSize="10.5"
+                                                   Foreground="{DynamicResource StudioTextSecondary}" VerticalAlignment="Center" />
+                                    </WrapPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
                                         <Button Classes="studioGhost" Content="⏮" Padding="5 2" Command="{Binding SelectFirstSlideCommand}" />
                                         <Button Classes="studioGhost" Content="◀" Padding="5 2" Command="{Binding SelectPreviousSlideCommand}" />
                                         <Button Classes="studioGhost" Content="▶" Padding="5 2" Command="{Binding SelectNextSlideCommand}" />
@@ -227,35 +236,38 @@
                         </Grid>
                     </Grid>
 
-                    <GridSplitter Grid.Row="1" Classes="studioSplitter" Height="2" ResizeDirection="Rows"
+                    <GridSplitter Grid.Row="1" Classes="studioSplitter" Height="3" ResizeDirection="Rows"
+                                  ResizeBehavior="PreviousAndNext"
                                   IsVisible="{Binding ShowTimeline}" />
 
-                    <!-- BOTTOM SPANNING PANE: Horizontal Sequence Timeline (V1 Photos + Transitions, A1 Audio) -->
-                    <Border Grid.Row="2" Height="168" Classes="studioPanel"
+                    <!-- BOTTOM SPANNING PANE: Horizontal Sequence Timeline -->
+                    <Border Grid.Row="2" Classes="studioPanel"
+                            VerticalAlignment="Stretch"
                             BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 1 0 0"
                             IsVisible="{Binding ShowTimeline}">
                         <Grid RowDefinitions="Auto,*,Auto">
                             <Border Grid.Row="0" Classes="studioPanelHeader" Padding="10 5">
-                                <Grid ColumnDefinitions="Auto,*,Auto">
-                                    <TextBlock Text="TIMELINE SÉQUENCE" Classes="panelTitle" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="2" Text="{Binding TransitionBadgeText, StringFormat='Transitions : {0}'}"
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Slide.Panel.Timeline}" Classes="panelTitle" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding TransitionBadgeText}" HorizontalAlignment="Right"
+                                               TextTrimming="CharacterEllipsis"
                                                FontSize="10.5" Foreground="{DynamicResource StudioAccentSage}" />
                                 </Grid>
                             </Border>
 
-                            <!-- V1 Video Track (Horizontal Filmstrip) -->
-                            <Grid Grid.Row="1" ColumnDefinitions="54,*">
+                            <!-- V1 Video Track -->
+                            <Grid Grid.Row="1" ColumnDefinitions="50,*">
                                 <Border Grid.Column="0" Background="{DynamicResource StudioBgToolbar}"
                                         BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 1 1"
-                                        Padding="8 4">
+                                        Padding="6 4">
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="V1" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource StudioAccentOrange}" />
-                                        <TextBlock Text="Photos" FontSize="9.5" Foreground="{DynamicResource StudioTextMuted}" />
+                                        <TextBlock Text="{DynamicResource Slide.Track.Photos}" FontSize="9" Foreground="{DynamicResource StudioTextMuted}" />
                                     </StackPanel>
                                 </Border>
 
                                 <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                                              Background="{DynamicResource StudioBgBase}" Padding="8 8">
+                                              Background="{DynamicResource StudioBgBase}" Padding="8 6">
                                     <ItemsControl ItemsSource="{Binding Images}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
@@ -268,7 +280,7 @@
                                                     <Button Padding="0" Background="Transparent" BorderThickness="0"
                                                             Command="{Binding $parent[UserControl].((vm:SlideshowViewModel)DataContext).SelectSlideCommand}"
                                                             CommandParameter="{Binding}">
-                                                        <Border Width="116" Height="74" CornerRadius="4"
+                                                        <Border Width="110" Height="68" CornerRadius="4"
                                                                 Background="{DynamicResource StudioBgElevated}"
                                                                 BorderBrush="{DynamicResource StudioBorderStrong}"
                                                                 BorderThickness="1" ClipToBounds="True">
@@ -298,13 +310,13 @@
                             </Grid>
 
                             <!-- A1 Audio Track -->
-                            <Grid Grid.Row="2" Height="36" ColumnDefinitions="54,*">
+                            <Grid Grid.Row="2" Height="34" ColumnDefinitions="50,*">
                                 <Border Grid.Column="0" Background="{DynamicResource StudioBgToolbar}"
                                         BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 1 1 0"
-                                        Padding="8 4">
+                                        Padding="6 4">
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="A1" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource StudioAccentSage}" />
-                                        <TextBlock Text="Audio" FontSize="9.5" Foreground="{DynamicResource StudioTextMuted}" />
+                                        <TextBlock Text="{DynamicResource Slide.Track.Audio}" FontSize="9" Foreground="{DynamicResource StudioTextMuted}" />
                                     </StackPanel>
                                 </Border>
                                 <Border Grid.Column="1" Background="{DynamicResource StudioBgBase}"
@@ -313,10 +325,11 @@
                                     <Panel>
                                         <Border Background="{DynamicResource StudioTimelineAudioBg}"
                                                 BorderBrush="{DynamicResource StudioTimelineAudioBorder}"
-                                                BorderThickness="1" CornerRadius="4" Padding="10 0"
+                                                BorderThickness="1" CornerRadius="4" Padding="8 0"
                                                 IsVisible="{Binding HasAudioTrack}">
-                                            <Grid ColumnDefinitions="*,Auto">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                                                 <TextBlock Text="{Binding AudioTrackLabel}" FontSize="11"
+                                                           TextTrimming="CharacterEllipsis"
                                                            Foreground="{DynamicResource StudioAccentSage}"
                                                            VerticalAlignment="Center" />
                                                 <Button Grid.Column="1" Classes="studioGhost" Content="×"
@@ -324,7 +337,7 @@
                                             </Grid>
                                         </Border>
                                         <Button Classes="studioGhost" HorizontalAlignment="Left" FontSize="11"
-                                                Content="+ Ajouter une piste musicale (MP3, WAV, M4A, AAC, OGG, FLAC)…"
+                                                Content="{DynamicResource Slide.Track.AddAudio}"
                                                 IsVisible="{Binding !HasAudioTrack}"
                                                 Command="{Binding ChooseAudioCommand}" />
                                     </Panel>
@@ -334,61 +347,63 @@
                     </Border>
                 </Grid>
 
-                <GridSplitter Grid.Column="1" Classes="studioSplitter" Width="2" ResizeDirection="Columns"
+                <GridSplitter Grid.Column="1" Classes="studioSplitter" Width="3" ResizeDirection="Columns"
+                              ResizeBehavior="PreviousAndNext"
                               IsVisible="{Binding ShowInspector}" />
 
                 <!-- RIGHT PANE: Full-Height 6-Tab SlideTune Inspector -->
-                <Border Grid.Column="2" Width="335" Classes="studioPanel"
+                <Border Grid.Column="2" Classes="studioPanel"
+                        HorizontalAlignment="Stretch"
                         BorderBrush="{DynamicResource StudioBorder}" BorderThickness="1 0 0 0"
                         IsVisible="{Binding ShowInspector}">
                     <Grid RowDefinitions="Auto,Auto,*,Auto">
                         <Border Grid.Row="0" Classes="studioPanelHeader">
-                            <TextBlock Text="INSPECTEUR SLIDETUNE" Classes="panelTitle" />
+                            <TextBlock Text="{DynamicResource Slide.Panel.Inspector}" Classes="panelTitle" TextTrimming="CharacterEllipsis" />
                         </Border>
 
-                        <!-- 6 Compact Segmented Tabs -->
+                        <!-- 6 Compact Segmented Tabs (2x3 grid fits cleanly at 240px) -->
                         <Border Grid.Row="1" Background="{DynamicResource StudioBgToolbar}"
                                 BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 0 1">
                             <UniformGrid Rows="2" Columns="3">
                                 <Button Classes="inspectorTab" Classes.active="{Binding IsFormatTab}"
-                                        Content="Format" Command="{Binding SelectInspectorTabCommand}" CommandParameter="0" />
+                                        Content="{DynamicResource Slide.Tab.Format}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="0" />
                                 <Button Classes="inspectorTab" Classes.active="{Binding IsTransitionsTab}"
-                                        Content="Transitions" Command="{Binding SelectInspectorTabCommand}" CommandParameter="1" />
+                                        Content="{DynamicResource Slide.Tab.Transitions}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="1" />
                                 <Button Classes="inspectorTab" Classes.active="{Binding IsMotionTab}"
-                                        Content="Mouvement" Command="{Binding SelectInspectorTabCommand}" CommandParameter="2" />
+                                        Content="{DynamicResource Slide.Tab.Motion}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="2" />
                                 <Button Classes="inspectorTab" Classes.active="{Binding IsStyleTab}"
-                                        Content="Style" Command="{Binding SelectInspectorTabCommand}" CommandParameter="3" />
+                                        Content="{DynamicResource Slide.Tab.Style}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="3" />
                                 <Button Classes="inspectorTab" Classes.active="{Binding IsAudioTab}"
-                                        Content="Audio" Command="{Binding SelectInspectorTabCommand}" CommandParameter="4" />
+                                        Content="{DynamicResource Slide.Tab.Audio}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="4" />
                                 <Button Classes="inspectorTab" Classes.active="{Binding IsExportTab}"
-                                        Content="Export" Command="{Binding SelectInspectorTabCommand}" CommandParameter="5" />
+                                        Content="{DynamicResource Slide.Tab.Export}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="5" />
                             </UniformGrid>
                         </Border>
 
                         <ScrollViewer Grid.Row="2" Padding="12">
                             <Panel>
-                                <!-- Tab 0: Format & Timing -->
+                                <!-- Tab 0: Format -->
                                 <StackPanel Spacing="12" IsVisible="{Binding IsFormatTab}">
                                     <StackPanel>
-                                        <TextBlock Text="Résolution" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Slide.Label.Resolution}" Classes="fieldLabel" />
                                         <ComboBox HorizontalAlignment="Stretch"
                                                   ItemsSource="{Binding Resolutions}"
                                                   SelectedItem="{Binding SelectedResolution, Mode=TwoWay}" />
                                     </StackPanel>
                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                         <StackPanel Grid.Column="0">
-                                            <TextBlock Text="Durée / image (s)" Classes="fieldLabel" />
+                                            <TextBlock Text="{DynamicResource Slide.Label.Duration}" Classes="fieldLabel" />
                                             <NumericUpDown Minimum="0.1" Maximum="300" Increment="0.5"
                                                            Value="{Binding ImageDuration, Mode=TwoWay}" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="1">
-                                            <TextBlock Text="Images / sec (FPS)" Classes="fieldLabel" />
+                                            <TextBlock Text="{DynamicResource Slide.Label.Fps}" Classes="fieldLabel" />
                                             <NumericUpDown Minimum="1" Maximum="120"
                                                            Value="{Binding FrameRate, Mode=TwoWay}" />
                                         </StackPanel>
                                     </Grid>
                                     <StackPanel>
-                                        <TextBlock Text="Ordre des diapositives" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Slide.Label.Order}" Classes="fieldLabel" />
                                         <ComboBox HorizontalAlignment="Stretch"
                                                   ItemsSource="{Binding SortModes}"
                                                   SelectedItem="{Binding SelectedSortMode, Mode=TwoWay}" />
@@ -398,40 +413,39 @@
                                 <!-- Tab 1: Transitions -->
                                 <StackPanel Spacing="12" IsVisible="{Binding IsTransitionsTab}">
                                     <StackPanel>
-                                        <TextBlock Text="Mode de transition" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Slide.Label.TransMode}" Classes="fieldLabel" />
                                         <ComboBox HorizontalAlignment="Stretch"
                                                   ItemsSource="{Binding TransitionModes}"
                                                   SelectedItem="{Binding SelectedTransitionMode, Mode=TwoWay}" />
                                     </StackPanel>
                                     <StackPanel IsVisible="{Binding IsTransitionEnabled}" Spacing="10">
                                         <StackPanel>
-                                            <TextBlock Text="Type de transition FFmpeg" Classes="fieldLabel" />
+                                            <TextBlock Text="{DynamicResource Slide.Label.TransType}" Classes="fieldLabel" />
                                             <ComboBox HorizontalAlignment="Stretch"
                                                       ItemsSource="{Binding Transitions}"
                                                       SelectedItem="{Binding SelectedTransition, Mode=TwoWay}"
                                                       ToolTip.Tip="{Binding SelectedTransition.Description}" />
                                         </StackPanel>
                                         <StackPanel>
-                                            <TextBlock Text="Durée du fondu (secondes)" Classes="fieldLabel" />
+                                            <TextBlock Text="{DynamicResource Slide.Label.TransDuration}" Classes="fieldLabel" />
                                             <NumericUpDown Minimum="0.1" Maximum="3" Increment="0.1"
                                                            Value="{Binding TransitionDuration, Mode=TwoWay}" />
                                         </StackPanel>
-                                        <TextBlock Text="En mode Aléatoire, la même transition n'est jamais répétée deux fois de suite. Le recouvrement raccourcit légèrement la durée totale."
-                                                   FontSize="11" TextWrapping="Wrap"
+                                        <TextBlock Text="{DynamicResource Slide.Help.Trans}" FontSize="11" TextWrapping="Wrap"
                                                    Foreground="{DynamicResource StudioTextMuted}" />
                                     </StackPanel>
                                 </StackPanel>
 
-                                <!-- Tab 2: Photo Motion -->
+                                <!-- Tab 2: Motion -->
                                 <StackPanel Spacing="12" IsVisible="{Binding IsMotionTab}">
                                     <StackPanel>
-                                        <TextBlock Text="Mode Photo Motion (Ken Burns)" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Slide.Label.MotionMode}" Classes="fieldLabel" />
                                         <ComboBox HorizontalAlignment="Stretch"
                                                   ItemsSource="{Binding MotionModes}"
                                                   SelectedItem="{Binding SelectedMotionMode, Mode=TwoWay}" />
                                     </StackPanel>
                                     <StackPanel IsVisible="{Binding IsFixedMotion}">
-                                        <TextBlock Text="Effet de mouvement" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Slide.Label.MotionEffect}" Classes="fieldLabel" />
                                         <ComboBox HorizontalAlignment="Stretch"
                                                   ItemsSource="{Binding Motions}"
                                                   SelectedItem="{Binding SelectedMotion, Mode=TwoWay}"
@@ -440,30 +454,30 @@
                                     <StackPanel IsVisible="{Binding IsMotionEnabled}" Spacing="10">
                                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="Intensité" Classes="fieldLabel" />
+                                                <TextBlock Text="{DynamicResource Slide.Label.Intensity}" Classes="fieldLabel" />
                                                 <ComboBox HorizontalAlignment="Stretch"
                                                           ItemsSource="{Binding MotionIntensities}"
                                                           SelectedItem="{Binding SelectedMotionIntensity, Mode=TwoWay}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="1">
-                                                <TextBlock Text="Courbe (Easing)" Classes="fieldLabel" />
+                                                <TextBlock Text="{DynamicResource Slide.Label.Easing}" Classes="fieldLabel" />
                                                 <ComboBox HorizontalAlignment="Stretch"
                                                           ItemsSource="{Binding MotionEasings}"
                                                           SelectedItem="{Binding SelectedMotionEasing, Mode=TwoWay}" />
                                             </StackPanel>
                                         </Grid>
                                         <StackPanel>
-                                            <TextBlock Text="Graine aléatoire (reproductibilité)" Classes="fieldLabel" />
+                                            <TextBlock Text="{DynamicResource Slide.Label.Seed}" Classes="fieldLabel" />
                                             <NumericUpDown Minimum="0" Maximum="2147483647"
                                                            Value="{Binding MotionRandomSeed, Mode=TwoWay}" />
                                         </StackPanel>
                                     </StackPanel>
                                 </StackPanel>
 
-                                <!-- Tab 3: Style (Background, Border, Shadow) -->
+                                <!-- Tab 3: Style -->
                                 <StackPanel Spacing="10" IsVisible="{Binding IsStyleTab}">
                                     <StackPanel>
-                                        <TextBlock Text="Mode de présentation" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Slide.Label.PresentationMode}" Classes="fieldLabel" />
                                         <ComboBox HorizontalAlignment="Stretch"
                                                   ItemsSource="{Binding SlideshowTypes}"
                                                   SelectedItem="{Binding SelectedType, Mode=TwoWay}" />
@@ -471,27 +485,27 @@
 
                                     <Border Classes="studioSection" IsVisible="{Binding IsBackgroundMode}">
                                         <StackPanel Spacing="8">
-                                            <TextBlock Text="ARRIÈRE-PLAN" Classes="panelTitle" />
+                                            <TextBlock Text="{DynamicResource Slide.Section.Background}" Classes="panelTitle" />
                                             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                                 <StackPanel Grid.Column="0">
-                                                    <TextBlock Text="Type" Classes="fieldLabel" />
+                                                    <TextBlock Text="{DynamicResource Slide.Label.BgType}" Classes="fieldLabel" />
                                                     <ComboBox HorizontalAlignment="Stretch"
                                                               ItemsSource="{Binding BackgroundTypes}"
                                                               SelectedItem="{Binding SelectedBackgroundType, Mode=TwoWay}" />
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1">
-                                                    <TextBlock Text="Échelle image" Classes="fieldLabel" />
+                                                    <TextBlock Text="{DynamicResource Slide.Label.Scale}" Classes="fieldLabel" />
                                                     <NumericUpDown Minimum="0.1" Maximum="1" Increment="0.05"
                                                                    Value="{Binding ImageScaling, Mode=TwoWay}" />
                                                 </StackPanel>
                                             </Grid>
                                             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                                 <StackPanel Grid.Column="0">
-                                                    <TextBlock Text="Couleur principale" Classes="fieldLabel" />
+                                                    <TextBlock Text="{DynamicResource Slide.Label.PrimaryColor}" Classes="fieldLabel" />
                                                     <controls:HexColorPicker Value="{Binding BackgroundColor}" />
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1" IsVisible="{Binding IsGradientBackground}">
-                                                    <TextBlock Text="Couleur fin" Classes="fieldLabel" />
+                                                    <TextBlock Text="{DynamicResource Slide.Label.EndColor}" Classes="fieldLabel" />
                                                     <controls:HexColorPicker Value="{Binding GradientEndColor}" />
                                                 </StackPanel>
                                             </Grid>
@@ -499,52 +513,53 @@
                                                       ItemsSource="{Binding GradientDirections}"
                                                       SelectedItem="{Binding SelectedGradientDirection, Mode=TwoWay}" />
                                             <Grid IsVisible="{Binding IsImageBackground}" ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                                <TextBox Text="{Binding BackgroundImage}" IsReadOnly="True" PlaceholderText="Image de fond…" />
-                                                <Button Grid.Column="1" Content="Parcourir" Command="{Binding ChooseBackgroundImageCommand}" />
+                                                <TextBox Text="{Binding BackgroundImage}" IsReadOnly="True"
+                                                         PlaceholderText="{DynamicResource Slide.Placeholder.BgImage}" />
+                                                <Button Grid.Column="1" Content="{DynamicResource Common.Browse}" Command="{Binding ChooseBackgroundImageCommand}" />
                                             </Grid>
-                                            <CheckBox Content="Traitement d'arrière-plan amélioré" FontSize="11.5"
+                                            <CheckBox Content="{DynamicResource Slide.Chk.EnhancedBg}" FontSize="11"
                                                       IsChecked="{Binding UseEnhancedBackgroundProcessing, Mode=TwoWay}" />
-                                            <CheckBox Content="Préférer ImageMagick (fond image)" FontSize="11.5"
+                                            <CheckBox Content="{DynamicResource Slide.Chk.ImageMagick}" FontSize="11"
                                                       IsChecked="{Binding PreferImageMagick, Mode=TwoWay}"
                                                       IsVisible="{Binding IsImageBackground}" />
                                             <TextBox Text="{Binding ImageMagickPath, Mode=TwoWay}"
                                                      IsVisible="{Binding PreferImageMagick}"
-                                                     PlaceholderText="Exécutable ImageMagick (magick)" />
+                                                     PlaceholderText="magick" />
                                         </StackPanel>
                                     </Border>
 
                                     <Border Classes="studioSection">
                                         <StackPanel Spacing="8">
-                                            <TextBlock Text="CADRE &amp; OMBRE" Classes="panelTitle" />
-                                            <CheckBox Content="Ajouter une bordure" IsChecked="{Binding EnableBorder, Mode=TwoWay}" />
+                                            <TextBlock Text="{DynamicResource Slide.Section.Frame}" Classes="panelTitle" />
+                                            <CheckBox Content="{DynamicResource Slide.Chk.Border}" IsChecked="{Binding EnableBorder, Mode=TwoWay}" />
                                             <Grid IsVisible="{Binding EnableBorder}" ColumnDefinitions="*,*" ColumnSpacing="8">
                                                 <StackPanel Grid.Column="0">
-                                                    <TextBlock Text="Largeur (px)" Classes="fieldLabel" />
+                                                    <TextBlock Text="{DynamicResource Slide.Label.BorderWidth}" Classes="fieldLabel" />
                                                     <NumericUpDown Minimum="0" Maximum="200" Value="{Binding BorderWidth, Mode=TwoWay}" />
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1">
-                                                    <TextBlock Text="Couleur" Classes="fieldLabel" />
+                                                    <TextBlock Text="{DynamicResource Slide.Label.Color}" Classes="fieldLabel" />
                                                     <controls:HexColorPicker Value="{Binding BorderColor}" />
                                                 </StackPanel>
                                             </Grid>
 
-                                            <CheckBox Content="Ajouter une ombre portée" IsChecked="{Binding EnableShadow, Mode=TwoWay}" />
-                                            <Grid IsVisible="{Binding EnableShadow}" ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                                            <CheckBox Content="{DynamicResource Slide.Chk.Shadow}" IsChecked="{Binding EnableShadow, Mode=TwoWay}" />
+                                            <Grid IsVisible="{Binding EnableShadow}" ColumnDefinitions="*,*,*" ColumnSpacing="4">
                                                 <StackPanel Grid.Column="0">
-                                                    <TextBlock Text="Décal. X" Classes="fieldLabel" />
+                                                    <TextBlock Text="{DynamicResource Slide.Label.OffsetX}" Classes="fieldLabel" />
                                                     <NumericUpDown Minimum="-200" Maximum="200" Value="{Binding ShadowOffsetX, Mode=TwoWay}" />
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1">
-                                                    <TextBlock Text="Décal. Y" Classes="fieldLabel" />
+                                                    <TextBlock Text="{DynamicResource Slide.Label.OffsetY}" Classes="fieldLabel" />
                                                     <NumericUpDown Minimum="-200" Maximum="200" Value="{Binding ShadowOffsetY, Mode=TwoWay}" />
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="2">
-                                                    <TextBlock Text="Flou" Classes="fieldLabel" />
+                                                    <TextBlock Text="{DynamicResource Slide.Label.Blur}" Classes="fieldLabel" />
                                                     <NumericUpDown Minimum="0" Maximum="100" Value="{Binding ShadowBlur, Mode=TwoWay}" />
                                                 </StackPanel>
                                             </Grid>
                                             <StackPanel IsVisible="{Binding EnableShadow}">
-                                                <TextBlock Text="Opacité (0–1)" Classes="fieldLabel" />
+                                                <TextBlock Text="{DynamicResource Slide.Label.Opacity}" Classes="fieldLabel" />
                                                 <NumericUpDown Minimum="0" Maximum="1" Increment="0.05"
                                                                Value="{Binding ShadowOpacity, Mode=TwoWay}" />
                                             </StackPanel>
@@ -554,15 +569,15 @@
 
                                 <!-- Tab 4: Audio -->
                                 <StackPanel Spacing="12" IsVisible="{Binding IsAudioTab}">
-                                    <TextBlock Text="Musique de fond (bouclée automatiquement)" FontWeight="SemiBold" />
-                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                    <TextBlock Text="{DynamicResource Slide.Audio.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
                                         <TextBox Grid.Column="0" Text="{Binding AudioFile}" IsReadOnly="True"
-                                                 PlaceholderText="Aucune piste sélectionnée" />
-                                        <Button Grid.Column="1" Content="Parcourir" Command="{Binding ChooseAudioCommand}" />
+                                                 PlaceholderText="{DynamicResource Slide.Audio.Placeholder}" />
+                                        <Button Grid.Column="1" Content="{DynamicResource Common.Browse}" Command="{Binding ChooseAudioCommand}" />
                                         <Button Grid.Column="2" Content="×" Command="{Binding ClearAudioCommand}" />
                                     </Grid>
                                     <StackPanel IsVisible="{Binding HasAudioTrack}">
-                                        <TextBlock Text="Volume (0.0 à 1.0)" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Slide.Label.Volume}" Classes="fieldLabel" />
                                         <NumericUpDown Minimum="0" Maximum="1" Increment="0.05"
                                                        Value="{Binding Volume, Mode=TwoWay}" />
                                     </StackPanel>
@@ -571,44 +586,44 @@
                                 <!-- Tab 5: Export -->
                                 <StackPanel Spacing="12" IsVisible="{Binding IsExportTab}">
                                     <StackPanel>
-                                        <TextBlock Text="Fichier MP4 de sortie" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Slide.Label.OutputMp4}" Classes="fieldLabel" />
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                                             <TextBox Grid.Column="0" Text="{Binding OutputFile}" IsReadOnly="True"
-                                                     PlaceholderText="Choisir un fichier .mp4…" />
-                                            <Button Grid.Column="1" Content="Sortie…" Command="{Binding ChooseOutputCommand}" />
+                                                     PlaceholderText="{DynamicResource Slide.Placeholder.OutputMp4}" />
+                                            <Button Grid.Column="1" Content="{DynamicResource Slide.Btn.Output}" Command="{Binding ChooseOutputCommand}" />
                                         </Grid>
                                     </StackPanel>
                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                         <StackPanel Grid.Column="0">
-                                            <TextBlock Text="Qualité CRF (0–51)" Classes="fieldLabel" />
+                                            <TextBlock Text="CRF (0 to 51)" Classes="fieldLabel" />
                                             <NumericUpDown Minimum="0" Maximum="51" Value="{Binding Quality, Mode=TwoWay}" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="1">
-                                            <TextBlock Text="Preset encodeur" Classes="fieldLabel" />
+                                            <TextBlock Text="{DynamicResource Video.Label.EncoderPreset}" Classes="fieldLabel" />
                                             <ComboBox HorizontalAlignment="Stretch"
                                                       ItemsSource="{Binding EncoderPresets}"
                                                       SelectedItem="{Binding EncoderPreset, Mode=TwoWay}" />
                                         </StackPanel>
                                     </Grid>
-                                    <Button Content="Configurer FFmpeg…" HorizontalAlignment="Stretch"
+                                    <Button Content="{DynamicResource Slide.Btn.ConfigFfmpeg}" HorizontalAlignment="Stretch"
                                             IsVisible="{Binding !IsFfmpegConfigured}"
                                             Command="{Binding OpenSettingsCommand}" />
                                 </StackPanel>
                             </Panel>
                         </ScrollViewer>
 
-                        <!-- Bottom Pinned Export Strip inside Inspector -->
+                        <!-- Bottom Pinned Export Strip -->
                         <Border Grid.Row="3" Background="{DynamicResource StudioBgCard}"
                                 BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 1 0 0"
-                                Padding="10 8">
+                                Padding="10 7">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Quality, StringFormat='Qualité CRF {0}'}" FontSize="11"
+                                    <TextBlock Text="{Binding Quality, StringFormat='CRF {0}'}" FontSize="11"
                                                Foreground="{DynamicResource StudioTextSecondary}" />
-                                    <TextBlock Text="{Binding EncoderPreset, StringFormat='Preset : {0}'}" FontSize="10"
+                                    <TextBlock Text="{Binding EncoderPreset}" FontSize="10"
                                                Foreground="{DynamicResource StudioTextMuted}" />
                                 </StackPanel>
-                                <Button Grid.Column="1" Content="▶ Exporter MP4" Classes="studioPrimary"
+                                <Button Grid.Column="1" Content="{DynamicResource Slide.Btn.ExportMp4}" Classes="studioPrimary"
                                         Command="{Binding CreateCommand}" />
                             </Grid>
                         </Border>
@@ -625,7 +640,7 @@
                 <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" FontSize="11"
                            Foreground="{DynamicResource StudioTextSecondary}"
                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                <ProgressBar Grid.Column="1" Width="200" Height="4" Minimum="0" Maximum="100"
+                <ProgressBar Grid.Column="1" Width="180" Height="4" Minimum="0" Maximum="100"
                              Value="{Binding ProgressValue}" IsVisible="{Binding IsRunning}"
                              VerticalAlignment="Center" />
             </Grid>

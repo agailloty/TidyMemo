@@ -11,8 +11,8 @@
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/TidyMemo.ico"
         WindowStartupLocation="CenterScreen"
-        MinWidth="960" MinHeight="640"
-        Width="1280" Height="800"
+        MinWidth="840" MinHeight="560"
+        Width="1240" Height="780"
         Title="{Binding WindowTitle}">
 
     <Design.DataContext>
@@ -44,47 +44,79 @@
         <KeyBinding Gesture="F1" Command="{Binding OpenPreferencesSectionCommand}" CommandParameter="4" />
     </Window.KeyBindings>
 
-    <!-- ── Native macOS Menu integration (mirrors in-window Studio Menu) ── -->
+    <!-- ── Native macOS Menu integration (all 6 menus, bound live to LocalizationService) ── -->
     <NativeMenu.Menu>
         <NativeMenu>
-            <NativeMenuItem Header="Fichier">
+            <NativeMenuItem Header="{Binding Loc.MenuFile}">
                 <NativeMenu>
-                    <NativeMenuItem Header="Ajouter un dossier…" Gesture="Ctrl+O" Command="{Binding FileAddFolderCommand}" />
-                    <NativeMenuItem Header="Ajouter des fichiers…" Gesture="Ctrl+Shift+O" Command="{Binding FileAddFilesCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuAddFolder}" Gesture="Ctrl+O" Command="{Binding FileAddFolderCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuAddFiles}" Gesture="Ctrl+Shift+O" Command="{Binding FileAddFilesCommand}" />
                     <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="Nouveau projet SlideTune" Gesture="Ctrl+N" Command="{Binding SlideTune.NewProjectCommand}" />
-                    <NativeMenuItem Header="Ouvrir un projet SlideTune…" Gesture="Ctrl+P" Command="{Binding SlideTune.OpenProjectCommand}" />
-                    <NativeMenuItem Header="Enregistrer" Gesture="Ctrl+S" Command="{Binding FileSaveCommand}" />
-                    <NativeMenuItem Header="Enregistrer sous…" Gesture="Ctrl+Shift+S" Command="{Binding FileSaveAsCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuNewSlideshow}" Gesture="Ctrl+N" Command="{Binding SlideTune.NewProjectCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuOpenSlideshow}" Gesture="Ctrl+P" Command="{Binding SlideTune.OpenProjectCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuSave}" Gesture="Ctrl+S" Command="{Binding FileSaveCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuSaveAs}" Gesture="Ctrl+Shift+S" Command="{Binding FileSaveAsCommand}" />
                     <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="Préférences…" Gesture="Ctrl+OemComma" Command="{Binding OpenPreferencesCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuPreferences}" Gesture="Ctrl+OemComma" Command="{Binding OpenPreferencesCommand}" />
                 </NativeMenu>
             </NativeMenuItem>
-            <NativeMenuItem Header="Espace de travail">
+            <NativeMenuItem Header="{Binding Loc.MenuEdit}">
                 <NativeMenu>
-                    <NativeMenuItem Header="Accueil" Gesture="Ctrl+D0" Command="{Binding ShowHomeCommand}" />
-                    <NativeMenuItem Header="Médias &amp; Renommage" Gesture="Ctrl+D1" Command="{Binding ShowImagesCommand}" />
-                    <NativeMenuItem Header="EXIF &amp; GPS" Gesture="Ctrl+D2" Command="{Binding ShowExifGpsCommand}" />
-                    <NativeMenuItem Header="Vidéos" Gesture="Ctrl+D3" Command="{Binding ShowVideosCommand}" />
-                    <NativeMenuItem Header="SlideTune" Gesture="Ctrl+D4" Command="{Binding ShowSlideTuneCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuSelectAll}" Command="{Binding ExifGpsEditor.SelectAllCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuSelectNoGps}" Command="{Binding ExifGpsEditor.SelectMissingGpsCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuClearSelection}" Command="{Binding ExifGpsEditor.ClearSelectionCommand}" />
+                    <NativeMenuItemSeparator />
+                    <NativeMenuItem Header="{Binding Loc.MenuCopyGps}" Gesture="Ctrl+Shift+C" Command="{Binding ExifGpsEditor.CopyGpsCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuPasteGps}" Gesture="Ctrl+Shift+V" Command="{Binding ExifGpsEditor.PasteGpsToSelectedCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuRemoveGps}" Command="{Binding ExifGpsEditor.RemoveGpsFromSelectedCommand}" />
+                    <NativeMenuItemSeparator />
+                    <NativeMenuItem Header="{Binding Loc.MenuDiscardExif}" Command="{Binding ExifGpsEditor.DiscardAllChangesCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuResetWorkspace}" Command="{Binding ResetActiveWorkspaceCommand}" />
                 </NativeMenu>
             </NativeMenuItem>
-            <NativeMenuItem Header="Affichage">
+            <NativeMenuItem Header="{Binding Loc.MenuView}">
                 <NativeMenu>
-                    <NativeMenuItem Header="Afficher/Masquer panneau gauche" Gesture="F7" Command="{Binding ToggleLeftPanelCommand}" />
-                    <NativeMenuItem Header="Afficher/Masquer Timeline" Gesture="F8" Command="{Binding ToggleTimelineCommand}" />
-                    <NativeMenuItem Header="Afficher/Masquer Inspecteur" Gesture="F9" Command="{Binding ToggleInspectorCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuToggleLeft}" Gesture="F7" Command="{Binding ToggleLeftPanelCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuToggleTimeline}" Gesture="F8" Command="{Binding ToggleTimelineCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuToggleInspector}" Gesture="F9" Command="{Binding ToggleInspectorCommand}" />
                     <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="Thème Studio Sombre" Command="{Binding Settings.SetDarkThemeCommand}" />
-                    <NativeMenuItem Header="Thème Studio Clair" Command="{Binding Settings.SetLightThemeCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuFitMap}" Command="{Binding ExifGpsEditor.FitMapToAllCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuCenterActive}" Command="{Binding ExifGpsEditor.CenterOnActiveCommand}" />
+                    <NativeMenuItemSeparator />
+                    <NativeMenuItem Header="{Binding Loc.MenuThemeDark}" Command="{Binding Settings.SetDarkThemeCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuThemeLight}" Command="{Binding Settings.SetLightThemeCommand}" />
                 </NativeMenu>
             </NativeMenuItem>
-            <NativeMenuItem Header="Outils">
+            <NativeMenuItem Header="{Binding Loc.MenuWorkspace}">
                 <NativeMenu>
-                    <NativeMenuItem Header="Explorateur EXIF" Gesture="Ctrl+E" Command="{Binding ShowExifExplorerCommand}" />
-                    <NativeMenuItem Header="Charger une trace GPX/KML/NMEA…" Gesture="Ctrl+T" Command="{Binding ExifGpsEditor.LoadTrackFilesCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuHome}" Gesture="Ctrl+D0" Command="{Binding ShowHomeCommand}" />
                     <NativeMenuItemSeparator />
-                    <NativeMenuItem Header="Copier la commande CLI équivalente" Command="{Binding CopyCliCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuImages}" Gesture="Ctrl+D1" Command="{Binding ShowImagesCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuExifGps}" Gesture="Ctrl+D2" Command="{Binding ShowExifGpsCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuVideos}" Gesture="Ctrl+D3" Command="{Binding ShowVideosCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuSlideTune}" Gesture="Ctrl+D4" Command="{Binding ShowSlideTuneCommand}" />
+                </NativeMenu>
+            </NativeMenuItem>
+            <NativeMenuItem Header="{Binding Loc.MenuTools}">
+                <NativeMenu>
+                    <NativeMenuItem Header="{Binding Loc.MenuExifExplorer}" Gesture="Ctrl+E" Command="{Binding ShowExifExplorerCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuLoadTrack}" Gesture="Ctrl+T" Command="{Binding ExifGpsEditor.LoadTrackFilesCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuImportFavs}" Command="{Binding ExifGpsEditor.ImportFavoritesCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuExportFavs}" Command="{Binding ExifGpsEditor.ExportFavoritesCommand}" />
+                    <NativeMenuItemSeparator />
+                    <NativeMenuItem Header="{Binding Loc.MenuDetectExifTool}" Command="{Binding Settings.DetectExifToolCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuDownloadExifTool}" Command="{Binding Settings.DownloadExifToolCommand}" />
+                    <NativeMenuItem Header="{Binding Loc.MenuDownloadFfmpeg}" Command="{Binding Settings.DownloadFfmpegCommand}" />
+                    <NativeMenuItemSeparator />
+                    <NativeMenuItem Header="{Binding Loc.MenuCopyCli}" Command="{Binding CopyCliCommand}" />
+                </NativeMenu>
+            </NativeMenuItem>
+            <NativeMenuItem Header="{Binding Loc.MenuHelp}">
+                <NativeMenu>
+                    <NativeMenuItem Header="{Binding Loc.MenuCliRef}" Gesture="F1" Command="{Binding OpenPreferencesSectionCommand}" CommandParameter="4" />
+                    <NativeMenuItem Header="{Binding Loc.MenuShortcuts}" Command="{Binding OpenPreferencesSectionCommand}" CommandParameter="3" />
+                    <NativeMenuItemSeparator />
+                    <NativeMenuItem Header="{Binding Loc.MenuAbout}" Command="{Binding ShowAboutCommand}" />
                 </NativeMenu>
             </NativeMenuItem>
         </NativeMenu>
@@ -94,143 +126,144 @@
     <Panel>
         <DockPanel LastChildFill="True">
 
-            <!-- ══ TOP: REAL STUDIO MENU BAR ═════════════════════════════════ -->
+            <!-- ══ TOP: REAL STUDIO MENU BAR (Windows / Linux; macOS uses NativeMenu) ══ -->
             <Border DockPanel.Dock="Top" Background="{DynamicResource StudioBgDeep}"
-                    BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 0 1">
-                <Grid ColumnDefinitions="Auto,*,Auto">
-                    <Menu Grid.Column="0" Classes="studioMenuBar">
-                        <MenuItem Header="_Fichier">
-                            <MenuItem Header="Ajouter un dossier…" InputGesture="Ctrl+O"
-                                      Command="{Binding FileAddFolderCommand}" />
-                            <MenuItem Header="Ajouter des fichiers…" InputGesture="Ctrl+Shift+O"
-                                      Command="{Binding FileAddFilesCommand}" />
-                            <Separator />
-                            <MenuItem Header="Nouveau projet SlideTune" InputGesture="Ctrl+N"
-                                      Command="{Binding SlideTune.NewProjectCommand}" />
-                            <MenuItem Header="Ouvrir un projet SlideTune…" InputGesture="Ctrl+P"
-                                      Command="{Binding SlideTune.OpenProjectCommand}" />
-                            <MenuItem Header="Enregistrer" InputGesture="Ctrl+S"
-                                      Command="{Binding FileSaveCommand}" />
-                            <MenuItem Header="Enregistrer sous…" InputGesture="Ctrl+Shift+S"
-                                      Command="{Binding FileSaveAsCommand}" />
-                            <Separator />
-                            <MenuItem Header="Préférences…" InputGesture="Ctrl+,"
-                                      Command="{Binding OpenPreferencesCommand}" />
-                            <MenuItem Header="Quitter" InputGesture="Ctrl+Q"
-                                      Command="{Binding QuitCommand}" />
-                        </MenuItem>
+                    BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 0 1"
+                    IsVisible="{Binding ShowInWindowMenuBar}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                        <Menu Classes="studioMenuBar">
+                            <MenuItem Header="{DynamicResource Menu.File}">
+                                <MenuItem Header="{DynamicResource Menu.File.AddFolder}" InputGesture="Ctrl+O"
+                                          Command="{Binding FileAddFolderCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.File.AddFiles}" InputGesture="Ctrl+Shift+O"
+                                          Command="{Binding FileAddFilesCommand}" />
+                                <Separator />
+                                <MenuItem Header="{DynamicResource Menu.File.NewSlideshow}" InputGesture="Ctrl+N"
+                                          Command="{Binding SlideTune.NewProjectCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.File.OpenSlideshow}" InputGesture="Ctrl+P"
+                                          Command="{Binding SlideTune.OpenProjectCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.File.Save}" InputGesture="Ctrl+S"
+                                          Command="{Binding FileSaveCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.File.SaveAs}" InputGesture="Ctrl+Shift+S"
+                                          Command="{Binding FileSaveAsCommand}" />
+                                <Separator />
+                                <MenuItem Header="{DynamicResource Menu.File.Preferences}" InputGesture="Ctrl+,"
+                                          Command="{Binding OpenPreferencesCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.File.Quit}" InputGesture="Ctrl+Q"
+                                          Command="{Binding QuitCommand}" />
+                            </MenuItem>
 
-                        <MenuItem Header="_Édition">
-                            <MenuItem Header="Tout sélectionner (EXIF &amp; GPS)"
-                                      Command="{Binding ExifGpsEditor.SelectAllCommand}" />
-                            <MenuItem Header="Sélectionner les fichiers sans GPS"
-                                      Command="{Binding ExifGpsEditor.SelectMissingGpsCommand}" />
-                            <MenuItem Header="Effacer la sélection"
-                                      Command="{Binding ExifGpsEditor.ClearSelectionCommand}" />
-                            <Separator />
-                            <MenuItem Header="Copier GPS" InputGesture="Ctrl+Shift+C"
-                                      Command="{Binding ExifGpsEditor.CopyGpsCommand}" />
-                            <MenuItem Header="Coller GPS sur la sélection" InputGesture="Ctrl+Shift+V"
-                                      Command="{Binding ExifGpsEditor.PasteGpsToSelectedCommand}" />
-                            <MenuItem Header="Supprimer GPS de la sélection"
-                                      Command="{Binding ExifGpsEditor.RemoveGpsFromSelectedCommand}" />
-                            <Separator />
-                            <MenuItem Header="Annuler les modifications EXIF non enregistrées"
-                                      Command="{Binding ExifGpsEditor.DiscardAllChangesCommand}" />
-                            <MenuItem Header="Réinitialiser l'atelier actif"
-                                      Command="{Binding ResetActiveWorkspaceCommand}" />
-                        </MenuItem>
+                            <MenuItem Header="{DynamicResource Menu.Edit}">
+                                <MenuItem Header="{DynamicResource Menu.Edit.SelectAll}"
+                                          Command="{Binding ExifGpsEditor.SelectAllCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Edit.SelectNoGps}"
+                                          Command="{Binding ExifGpsEditor.SelectMissingGpsCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Edit.ClearSelection}"
+                                          Command="{Binding ExifGpsEditor.ClearSelectionCommand}" />
+                                <Separator />
+                                <MenuItem Header="{DynamicResource Menu.Edit.CopyGps}" InputGesture="Ctrl+Shift+C"
+                                          Command="{Binding ExifGpsEditor.CopyGpsCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Edit.PasteGps}" InputGesture="Ctrl+Shift+V"
+                                          Command="{Binding ExifGpsEditor.PasteGpsToSelectedCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Edit.RemoveGps}"
+                                          Command="{Binding ExifGpsEditor.RemoveGpsFromSelectedCommand}" />
+                                <Separator />
+                                <MenuItem Header="{DynamicResource Menu.Edit.DiscardExif}"
+                                          Command="{Binding ExifGpsEditor.DiscardAllChangesCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Edit.ResetWorkspace}"
+                                          Command="{Binding ResetActiveWorkspaceCommand}" />
+                            </MenuItem>
 
-                        <MenuItem Header="_Affichage">
-                            <MenuItem Header="Afficher / Masquer le panneau gauche" InputGesture="F7"
-                                      Command="{Binding ToggleLeftPanelCommand}" />
-                            <MenuItem Header="Afficher / Masquer la Timeline (SlideTune)" InputGesture="F8"
-                                      Command="{Binding ToggleTimelineCommand}" />
-                            <MenuItem Header="Afficher / Masquer l'Inspecteur" InputGesture="F9"
-                                      Command="{Binding ToggleInspectorCommand}" />
-                            <Separator />
-                            <MenuItem Header="Ajuster la carte aux marqueurs (EXIF &amp; GPS)"
-                                      Command="{Binding ExifGpsEditor.FitMapToAllCommand}" />
-                            <MenuItem Header="Centrer sur l'élément actif"
-                                      Command="{Binding ExifGpsEditor.CenterOnActiveCommand}" />
-                            <Separator />
-                            <MenuItem Header="Thème Studio Sombre" Command="{Binding Settings.SetDarkThemeCommand}" />
-                            <MenuItem Header="Thème Studio Clair" Command="{Binding Settings.SetLightThemeCommand}" />
-                        </MenuItem>
+                            <MenuItem Header="{DynamicResource Menu.View}">
+                                <MenuItem Header="{DynamicResource Menu.View.ToggleLeft}" InputGesture="F7"
+                                          Command="{Binding ToggleLeftPanelCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.View.ToggleTimeline}" InputGesture="F8"
+                                          Command="{Binding ToggleTimelineCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.View.ToggleInspector}" InputGesture="F9"
+                                          Command="{Binding ToggleInspectorCommand}" />
+                                <Separator />
+                                <MenuItem Header="{DynamicResource Menu.View.FitMap}"
+                                          Command="{Binding ExifGpsEditor.FitMapToAllCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.View.CenterActive}"
+                                          Command="{Binding ExifGpsEditor.CenterOnActiveCommand}" />
+                                <Separator />
+                                <MenuItem Header="{DynamicResource Menu.View.ThemeDark}" Command="{Binding Settings.SetDarkThemeCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.View.ThemeLight}" Command="{Binding Settings.SetLightThemeCommand}" />
+                            </MenuItem>
 
-                        <MenuItem Header="_Espace de travail">
-                            <MenuItem Header="Accueil &amp; Vue d'ensemble" InputGesture="Ctrl+0"
-                                      Command="{Binding ShowHomeCommand}" />
-                            <Separator />
-                            <MenuItem Header="Médias &amp; Renommage" InputGesture="Ctrl+1"
-                                      Command="{Binding ShowImagesCommand}" />
-                            <MenuItem Header="EXIF &amp; GPS" InputGesture="Ctrl+2"
-                                      Command="{Binding ShowExifGpsCommand}" />
-                            <MenuItem Header="Vidéos" InputGesture="Ctrl+3"
-                                      Command="{Binding ShowVideosCommand}" />
-                            <MenuItem Header="SlideTune" InputGesture="Ctrl+4"
-                                      Command="{Binding ShowSlideTuneCommand}" />
-                        </MenuItem>
+                            <MenuItem Header="{DynamicResource Menu.Workspace}">
+                                <MenuItem Header="{DynamicResource Menu.Workspace.Home}" InputGesture="Ctrl+0"
+                                          Command="{Binding ShowHomeCommand}" />
+                                <Separator />
+                                <MenuItem Header="{DynamicResource Menu.Workspace.Images}" InputGesture="Ctrl+1"
+                                          Command="{Binding ShowImagesCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Workspace.ExifGps}" InputGesture="Ctrl+2"
+                                          Command="{Binding ShowExifGpsCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Workspace.Videos}" InputGesture="Ctrl+3"
+                                          Command="{Binding ShowVideosCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Workspace.SlideTune}" InputGesture="Ctrl+4"
+                                          Command="{Binding ShowSlideTuneCommand}" />
+                            </MenuItem>
 
-                        <MenuItem Header="_Outils">
-                            <MenuItem Header="Explorateur EXIF…" InputGesture="Ctrl+E"
-                                      Command="{Binding ShowExifExplorerCommand}" />
-                            <MenuItem Header="Charger une trace GPX / KML / NMEA…" InputGesture="Ctrl+T"
-                                      Command="{Binding ExifGpsEditor.LoadTrackFilesCommand}" />
-                            <MenuItem Header="Importer des favoris GPS…"
-                                      Command="{Binding ExifGpsEditor.ImportFavoritesCommand}" />
-                            <MenuItem Header="Exporter les favoris GPS…"
-                                      Command="{Binding ExifGpsEditor.ExportFavoritesCommand}" />
-                            <Separator />
-                            <MenuItem Header="Détecter ExifTool"
-                                      Command="{Binding Settings.DetectExifToolCommand}" />
-                            <MenuItem Header="Télécharger ExifTool (manifeste)"
-                                      Command="{Binding Settings.DownloadExifToolCommand}" />
-                            <MenuItem Header="Télécharger FFmpeg"
-                                      Command="{Binding Settings.DownloadFfmpegCommand}" />
-                            <Separator />
-                            <MenuItem Header="Copier la commande CLI équivalente"
-                                      Command="{Binding CopyCliCommand}" />
-                        </MenuItem>
+                            <MenuItem Header="{DynamicResource Menu.Tools}">
+                                <MenuItem Header="{DynamicResource Menu.Tools.ExifExplorer}" InputGesture="Ctrl+E"
+                                          Command="{Binding ShowExifExplorerCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Tools.LoadTrack}" InputGesture="Ctrl+T"
+                                          Command="{Binding ExifGpsEditor.LoadTrackFilesCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Tools.ImportFavs}"
+                                          Command="{Binding ExifGpsEditor.ImportFavoritesCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Tools.ExportFavs}"
+                                          Command="{Binding ExifGpsEditor.ExportFavoritesCommand}" />
+                                <Separator />
+                                <MenuItem Header="{DynamicResource Menu.Tools.DetectExifTool}"
+                                          Command="{Binding Settings.DetectExifToolCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Tools.DownloadExifTool}"
+                                          Command="{Binding Settings.DownloadExifToolCommand}" />
+                                <MenuItem Header="{DynamicResource Menu.Tools.DownloadFfmpeg}"
+                                          Command="{Binding Settings.DownloadFfmpegCommand}" />
+                                <Separator />
+                                <MenuItem Header="{DynamicResource Menu.Tools.CopyCli}"
+                                          Command="{Binding CopyCliCommand}" />
+                            </MenuItem>
 
-                        <MenuItem Header="_Aide">
-                            <MenuItem Header="Référence ligne de commande (CLI)" InputGesture="F1"
-                                      Command="{Binding OpenPreferencesSectionCommand}" CommandParameter="4" />
-                            <MenuItem Header="Raccourcis clavier"
-                                      Command="{Binding OpenPreferencesSectionCommand}" CommandParameter="3" />
-                            <Separator />
-                            <MenuItem Header="À propos de TidyMemo"
-                                      Command="{Binding ShowAboutCommand}" />
-                        </MenuItem>
-                    </Menu>
+                            <MenuItem Header="{DynamicResource Menu.Help}">
+                                <MenuItem Header="{DynamicResource Menu.Help.CliRef}" InputGesture="F1"
+                                          Command="{Binding OpenPreferencesSectionCommand}" CommandParameter="4" />
+                                <MenuItem Header="{DynamicResource Menu.Help.Shortcuts}"
+                                          Command="{Binding OpenPreferencesSectionCommand}" CommandParameter="3" />
+                                <Separator />
+                                <MenuItem Header="{DynamicResource Menu.Help.About}"
+                                          Command="{Binding ShowAboutCommand}" />
+                            </MenuItem>
+                        </Menu>
+                    </ScrollViewer>
 
-                    <!-- Right side of Menu Bar: subtle Studio CLI shortcut & Theme toggle -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4"
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4"
                                 VerticalAlignment="Center" Margin="0 0 8 0">
                         <Button Classes="studioGhost" FontSize="11" Padding="7 2"
-                                ToolTip.Tip="Copier la commande terminal équivalente à l'atelier actif"
+                                ToolTip.Tip="{DynamicResource Menu.Tip.CopyCli}"
                                 Command="{Binding CopyCliCommand}"
                                 Content="&gt;_ CLI" />
                         <Button Classes="studioGhost" FontSize="11" Padding="7 2"
-                                ToolTip.Tip="Basculer entre thème Studio Sombre et Clair"
+                                ToolTip.Tip="{DynamicResource Menu.Tip.Theme}"
                                 Command="{Binding Settings.ToggleThemeCommand}"
-                                Content="◐ Thème" />
+                                Content="{DynamicResource Menu.Btn.Theme}" />
                     </StackPanel>
                 </Grid>
             </Border>
 
-            <!-- ══ BOTTOM: DAVINCI RESOLVE–INSPIRED WORKSPACE DOCK ═══════════ -->
+            <!-- ══ BOTTOM: RESPONSIVE WORKSPACE DOCK ═════════════════════════ -->
             <Border DockPanel.Dock="Bottom" Classes="studioDock">
-                <Grid ColumnDefinitions="*,Auto,*">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
 
-                    <!-- Bottom-Left: Engine health dots + live status -->
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12"
-                                VerticalAlignment="Center">
-                        <Button Classes="studioGhost" Padding="4 2"
+                    <!-- Bottom-Left: Engine health dots + ellipsized live status -->
+                    <Grid Grid.Column="0" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
+                        <Button Grid.Column="0" Classes="studioGhost" Padding="4 2"
                                 Command="{Binding OpenPreferencesSectionCommand}" CommandParameter="1"
-                                ToolTip.Tip="Configurer ExifTool et FFmpeg">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                ToolTip.Tip="{DynamicResource Dock.Tip.Engines}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
                                     <Ellipse Width="7" Height="7" Fill="#3B876A"
                                              IsVisible="{Binding Settings.IsExifToolConfigured}" />
                                     <Ellipse Width="7" Height="7" Fill="#F59E0B"
@@ -238,7 +271,7 @@
                                     <TextBlock Text="ExifTool" FontSize="11"
                                                Foreground="{DynamicResource StudioTextSecondary}" />
                                 </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
                                     <Ellipse Width="7" Height="7" Fill="#3B876A"
                                              IsVisible="{Binding Settings.IsFfmpegConfigured}" />
                                     <Ellipse Width="7" Height="7" Fill="#F59E0B"
@@ -248,59 +281,67 @@
                                 </StackPanel>
                             </StackPanel>
                         </Button>
-                        <TextBlock Text="·" Foreground="{DynamicResource StudioTextMuted}" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding GlobalStatusMessage}" FontSize="11"
+                        <TextBlock Grid.Column="1" Text="·" Foreground="{DynamicResource StudioTextMuted}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{Binding GlobalStatusMessage}" FontSize="11"
                                    Foreground="{DynamicResource StudioTextMuted}"
-                                   TextTrimming="CharacterEllipsis" MaxWidth="340"
+                                   TextTrimming="CharacterEllipsis"
                                    VerticalAlignment="Center" />
-                    </StackPanel>
+                    </Grid>
 
-                    <!-- Bottom-Center: Signature Workspace Switcher -->
+                    <!-- Bottom-Center: Workspace Switcher -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Stretch">
                         <Button Classes="dockTab" Classes.active="{Binding IsImagesActive}"
                                 Command="{Binding ShowImagesCommand}"
-                                ToolTip.Tip="Médias &amp; Renommage (Ctrl+1)">
-                            <StackPanel Orientation="Horizontal" Spacing="7">
-                                <TextBlock Text="▤" FontSize="13" VerticalAlignment="Center" />
-                                <TextBlock Text="Médias" VerticalAlignment="Center" />
+                                ToolTip.Tip="{DynamicResource Dock.Tip.Media}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="▤" FontSize="12.5" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource Dock.Media}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button Classes="dockTab" Classes.active="{Binding IsExifGpsActive}"
                                 Command="{Binding ShowExifGpsCommand}"
-                                ToolTip.Tip="EXIF &amp; GPS (Ctrl+2)">
-                            <StackPanel Orientation="Horizontal" Spacing="7">
-                                <TextBlock Text="◎" FontSize="13" VerticalAlignment="Center" />
-                                <TextBlock Text="EXIF &amp; GPS" VerticalAlignment="Center" />
+                                ToolTip.Tip="{DynamicResource Dock.Tip.ExifGps}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="◎" FontSize="12.5" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource Dock.ExifGps}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button Classes="dockTab" Classes.active="{Binding IsVideosActive}"
                                 Command="{Binding ShowVideosCommand}"
-                                ToolTip.Tip="Boîte à outils Vidéo (Ctrl+3)">
-                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                ToolTip.Tip="{DynamicResource Dock.Tip.Videos}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
                                 <TextBlock Text="▶" FontSize="11" VerticalAlignment="Center" />
-                                <TextBlock Text="Vidéos" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource Dock.Videos}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button Classes="dockTab" Classes.active="{Binding IsSlideTuneActive}"
                                 Command="{Binding ShowSlideTuneCommand}"
-                                ToolTip.Tip="Atelier Diaporama SlideTune (Ctrl+4)">
-                            <StackPanel Orientation="Horizontal" Spacing="7">
-                                <TextBlock Text="▥" FontSize="13" VerticalAlignment="Center" />
-                                <TextBlock Text="SlideTune" VerticalAlignment="Center" />
+                                ToolTip.Tip="{DynamicResource Dock.Tip.SlideTune}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="▥" FontSize="12.5" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource Dock.SlideTune}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
 
-                    <!-- Bottom-Right: Home & Preferences icons (Resolve style) -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
+                    <!-- Bottom-Right: Quick CLI, Theme, Home & Preferences icons -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4"
                                 HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Classes="dockIcon" FontSize="11"
+                                Command="{Binding CopyCliCommand}"
+                                ToolTip.Tip="{DynamicResource Menu.Tip.CopyCli}"
+                                Content="&gt;_" />
+                        <Button Classes="dockIcon" FontSize="13"
+                                Command="{Binding Settings.ToggleThemeCommand}"
+                                ToolTip.Tip="{DynamicResource Menu.Tip.Theme}"
+                                Content="◐" />
                         <Button Classes="dockIcon" Classes.active="{Binding IsHomeActive}"
                                 Command="{Binding ShowHomeCommand}"
-                                ToolTip.Tip="Accueil &amp; Vue d'ensemble (Ctrl+0)"
+                                ToolTip.Tip="{DynamicResource Dock.Tip.Home}"
                                 Content="⌂" />
                         <Button Classes="dockIcon" Classes.active="{Binding IsPreferencesOpen}"
                                 Command="{Binding OpenPreferencesCommand}"
-                                ToolTip.Tip="Préférences (Ctrl+,)"
+                                ToolTip.Tip="{DynamicResource Dock.Tip.Preferences}"
                                 Content="⚙" />
                     </StackPanel>
                 </Grid>
@@ -310,124 +351,112 @@
             <Panel Background="{DynamicResource StudioBgBase}">
 
                 <!-- ── WORKSPACE 0 : Studio Home / Overview ─────────────────── -->
-                <ScrollViewer IsVisible="{Binding IsHomeActive}" Padding="32">
-                    <StackPanel MaxWidth="980" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="22">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-                            <Image Grid.Column="0" Source="/Assets/TidyMemo.png" Width="52" Height="52" />
+                <ScrollViewer IsVisible="{Binding IsHomeActive}" Padding="24">
+                    <StackPanel MaxWidth="960" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                            <Image Grid.Column="0" Source="/Assets/TidyMemo.png" Width="48" Height="48" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="TIDYMEMO STUDIO" Classes="sectionEyebrow" />
-                                <TextBlock Text="Vos souvenirs photo et vidéo, organisés localement."
-                                           FontSize="22" FontWeight="SemiBold" />
-                                <TextBlock Text="Choisissez un atelier ci-dessous ou passez directement d'un espace à l'autre via le dock inférieur (Ctrl+1 à Ctrl+4)."
-                                           Foreground="{DynamicResource StudioTextSecondary}" FontSize="12.5" />
+                                <TextBlock Text="{DynamicResource Home.Eyebrow}" Classes="sectionEyebrow" />
+                                <TextBlock Text="{DynamicResource Home.Headline}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{DynamicResource Home.Subtitle}" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource StudioTextSecondary}" FontSize="12" />
                             </StackPanel>
                         </Grid>
 
-                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16">
-                            <Button Grid.Column="0" Grid.Row="0" Classes="moduleCard"
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="14">
+                            <Button Grid.Column="0" Grid.Row="0" Classes="moduleCard" MinHeight="155"
                                     Command="{Binding ShowImagesCommand}">
-                                <StackPanel Spacing="10">
+                                <StackPanel Spacing="8">
                                     <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Text="01 · MÉDIAS &amp; RENOMMAGE" Classes="sectionEyebrow" />
+                                        <TextBlock Text="{DynamicResource Home.Card1.Eyebrow}" Classes="sectionEyebrow" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Grid.Column="1" Text="Ctrl+1" Classes="mono" Foreground="{DynamicResource StudioTextMuted}" />
                                     </Grid>
-                                    <TextBlock Text="Renommer &amp; classer des photos" FontSize="18" FontWeight="SemiBold" />
-                                    <TextBlock Text="Composez vos noms depuis les dates EXIF ou les métadonnées, organisez en sous-dossiers et vérifiez l'aperçu sans risque d'écrasement."
-                                               TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
-                                    <TextBlock Text="Ouvrir l'atelier Médias →" Foreground="{DynamicResource StudioAccentSage}" FontWeight="SemiBold" Margin="0 6 0 0" />
+                                    <TextBlock Text="{DynamicResource Home.Card1.Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{DynamicResource Home.Card1.Desc}" TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
+                                    <TextBlock Text="{DynamicResource Home.Card1.Cta}" Foreground="{DynamicResource StudioAccentSage}" FontWeight="SemiBold" Margin="0 4 0 0" />
                                 </StackPanel>
                             </Button>
 
-                            <Button Grid.Column="1" Grid.Row="0" Classes="moduleCard"
+                            <Button Grid.Column="1" Grid.Row="0" Classes="moduleCard" MinHeight="155"
                                     Command="{Binding ShowExifGpsCommand}">
-                                <StackPanel Spacing="10">
+                                <StackPanel Spacing="8">
                                     <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Text="02 · EXIF &amp; GPS" Classes="sectionEyebrow" />
+                                        <TextBlock Text="{DynamicResource Home.Card2.Eyebrow}" Classes="sectionEyebrow" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Grid.Column="1" Text="Ctrl+2" Classes="mono" Foreground="{DynamicResource StudioTextMuted}" />
                                     </Grid>
-                                    <TextBlock Text="Géolocaliser &amp; éditer les métadonnées" FontSize="18" FontWeight="SemiBold" />
-                                    <TextBlock Text="Placez vos photos et vidéos sur la carte OpenStreetMap, réutilisez vos lieux favoris, synchronisez des traces GPX/KML/NMEA et décalez les dates."
-                                               TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
-                                    <TextBlock Text="Ouvrir l'atelier EXIF &amp; GPS →" Foreground="{DynamicResource StudioAccentSage}" FontWeight="SemiBold" Margin="0 6 0 0" />
+                                    <TextBlock Text="{DynamicResource Home.Card2.Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{DynamicResource Home.Card2.Desc}" TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
+                                    <TextBlock Text="{DynamicResource Home.Card2.Cta}" Foreground="{DynamicResource StudioAccentSage}" FontWeight="SemiBold" Margin="0 4 0 0" />
                                 </StackPanel>
                             </Button>
 
-                            <Button Grid.Column="0" Grid.Row="1" Classes="moduleCard"
+                            <Button Grid.Column="0" Grid.Row="1" Classes="moduleCard" MinHeight="155"
                                     Command="{Binding ShowVideosCommand}">
-                                <StackPanel Spacing="10">
+                                <StackPanel Spacing="8">
                                     <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Text="03 · VIDÉOS" Classes="sectionEyebrow" />
+                                        <TextBlock Text="{DynamicResource Home.Card3.Eyebrow}" Classes="sectionEyebrow" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Grid.Column="1" Text="Ctrl+3" Classes="mono" Foreground="{DynamicResource StudioTextMuted}" />
                                     </Grid>
-                                    <TextBlock Text="Compresser, convertir &amp; accélérer" FontSize="18" FontWeight="SemiBold" />
-                                    <TextBlock Text="Traitez vos vidéos par lots avec des préréglages H.264/H.265, l'export GIF optimisé et une file de rendu détaillée sans modifier les originaux."
-                                               TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
-                                    <TextBlock Text="Ouvrir l'atelier Vidéos →" Foreground="{DynamicResource StudioAccentSage}" FontWeight="SemiBold" Margin="0 6 0 0" />
+                                    <TextBlock Text="{DynamicResource Home.Card3.Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{DynamicResource Home.Card3.Desc}" TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
+                                    <TextBlock Text="{DynamicResource Home.Card3.Cta}" Foreground="{DynamicResource StudioAccentSage}" FontWeight="SemiBold" Margin="0 4 0 0" />
                                 </StackPanel>
                             </Button>
 
-                            <Button Grid.Column="1" Grid.Row="1" Classes="moduleCard"
+                            <Button Grid.Column="1" Grid.Row="1" Classes="moduleCard" MinHeight="155"
                                     Command="{Binding ShowSlideTuneCommand}">
-                                <StackPanel Spacing="10">
+                                <StackPanel Spacing="8">
                                     <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Text="04 · SLIDETUNE" Classes="sectionEyebrow" />
+                                        <TextBlock Text="{DynamicResource Home.Card4.Eyebrow}" Classes="sectionEyebrow" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Grid.Column="1" Text="Ctrl+4" Classes="mono" Foreground="{DynamicResource StudioTextMuted}" />
                                     </Grid>
-                                    <TextBlock Text="Composer un diaporama MP4" FontSize="18" FontWeight="SemiBold" />
-                                    <TextBlock Text="Assemblez vos images sur une timeline avec transitions FFmpeg, mouvement Photo Motion (Ken Burns), habillage et musique de fond."
-                                               TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
-                                    <TextBlock Text="Ouvrir SlideTune →" Foreground="{DynamicResource StudioAccentSage}" FontWeight="SemiBold" Margin="0 6 0 0" />
+                                    <TextBlock Text="{DynamicResource Home.Card4.Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{DynamicResource Home.Card4.Desc}" TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
+                                    <TextBlock Text="{DynamicResource Home.Card4.Cta}" Foreground="{DynamicResource StudioAccentSage}" FontWeight="SemiBold" Margin="0 4 0 0" />
                                 </StackPanel>
                             </Button>
                         </Grid>
 
                         <Border Classes="studioSection" Padding="14">
-                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="Moteurs locaux &amp; Interface en ligne de commande (CLI)" FontWeight="SemiBold" />
-                                    <TextBlock Text="Toutes les fonctionnalités de TidyMemo sont également pilotables depuis votre terminal (images, exif, video, slideshow, config)."
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <TextBlock Text="{DynamicResource Home.Footer.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{DynamicResource Home.Footer.Desc}" TextWrapping="Wrap"
                                                Foreground="{DynamicResource StudioTextSecondary}" FontSize="12" />
                                 </StackPanel>
-                                <Button Grid.Column="1" Content="Référence CLI"
-                                        Command="{Binding OpenPreferencesSectionCommand}" CommandParameter="4" />
-                                <Button Grid.Column="2" Content="Préférences (Ctrl+,)" Classes="studioPrimary"
-                                        Command="{Binding OpenPreferencesCommand}" />
+                                <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" VerticalAlignment="Center">
+                                    <Button Content="{DynamicResource Home.Footer.CliBtn}"
+                                            Command="{Binding OpenPreferencesSectionCommand}" CommandParameter="4" />
+                                    <Button Content="{DynamicResource Home.Footer.PrefBtn}" Classes="studioPrimary"
+                                            Command="{Binding OpenPreferencesCommand}" />
+                                </WrapPanel>
                             </Grid>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- ── WORKSPACE 1 : Médias & Renommage (3-pane Studio) ─────── -->
+                <!-- ── WORKSPACE 1 : Media & Renaming (Responsive 3-pane Studio) ── -->
                 <Grid IsVisible="{Binding IsImagesActive}" RowDefinitions="Auto,*">
 
-                    <!-- Contextual Studio Toolbar -->
+                    <!-- Responsive Wrapping Studio Toolbar -->
                     <Border Grid.Row="0" Classes="studioToolbar">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                <ToggleButton Classes="panelToggle" Content="▤ Dossiers"
-                                              IsChecked="{Binding ImagesShowLeftPanel, Mode=TwoWay}"
-                                              ToolTip.Tip="Afficher/Masquer les dossiers sources (F7)" />
-                                <ToggleButton Classes="panelToggle" Content="ⓘ Inspecteur"
-                                              IsChecked="{Binding ImagesShowInspector, Mode=TwoWay}"
-                                              ToolTip.Tip="Afficher/Masquer l'Inspecteur (F9)" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Button Content="+ Dossier" Command="{Binding AddFolderCommand}" />
-                                <CheckBox Content="Inclure sous-dossiers"
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+                                <ToggleButton Classes="panelToggle" Content="{DynamicResource Images.Toggle.Folders}"
+                                              IsChecked="{Binding ImagesShowLeftPanel, Mode=TwoWay}" />
+                                <ToggleButton Classes="panelToggle" Content="{DynamicResource Images.Toggle.Inspector}"
+                                              IsChecked="{Binding ImagesShowInspector, Mode=TwoWay}" />
+                                <Border Width="1" Height="18" Background="{DynamicResource StudioBorder}" Margin="2 0" />
+                                <Button Content="{DynamicResource Images.Btn.AddFolder}" Command="{Binding AddFolderCommand}" />
+                                <CheckBox Content="{DynamicResource Images.Chk.Subfolders}"
                                           IsChecked="{Binding IncludeSubfolders, Mode=TwoWay}"
                                           VerticalAlignment="Center" />
-                                <Button Content="Explorateur EXIF"
+                                <Button Content="{DynamicResource Images.Btn.ExifExplorer}"
                                         Command="{Binding ShowExifExplorerCommand}" />
-                            </StackPanel>
+                            </WrapPanel>
 
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <Border Classes="pill" VerticalAlignment="Center" IsVisible="{Binding HasImages}">
-                                    <TextBlock Text="{Binding TotalImagesCount, StringFormat='{}{0} photos'}"
-                                               FontSize="11.5" Foreground="{DynamicResource StudioTextSecondary}" />
-                                </Border>
-                                <Button Content="Réinitialiser" Command="{Binding ClearImagesCommand}"
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Button Content="{DynamicResource Images.Btn.Reset}" Command="{Binding ClearImagesCommand}"
                                         IsVisible="{Binding HasImages}" />
                                 <Button Content="{Binding RenameButtonText}" Classes="studioPrimary"
                                         IsEnabled="{Binding IsRenameEnabled}"
@@ -436,17 +465,26 @@
                         </Grid>
                     </Border>
 
-                    <!-- 3-Pane Workspace Body -->
-                    <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                    <!-- 3-Pane Workspace Body with Pixel/Star GridSplitter guards -->
+                    <Grid Grid.Row="1" x:Name="ImagesWorkspaceGrid">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" MinWidth="170" MaxWidth="360" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" MinWidth="260" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="295" MinWidth="240" MaxWidth="420" />
+                        </Grid.ColumnDefinitions>
 
                         <!-- LEFT PANE: Source Folders -->
-                        <Border Grid.Column="0" Width="240" Classes="studioPanel"
+                        <Border Grid.Column="0" Classes="studioPanel"
+                                HorizontalAlignment="Stretch"
                                 BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 1 0"
                                 IsVisible="{Binding ImagesShowLeftPanel}">
                             <Grid RowDefinitions="Auto,*,Auto">
                                 <Border Grid.Row="0" Classes="studioPanelHeader">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Text="DOSSIERS SOURCES" Classes="panelTitle" VerticalAlignment="Center" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <TextBlock Text="{DynamicResource Images.Panel.Folders}" Classes="panelTitle"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Text="{Binding PathFolders.Count}"
                                                    FontSize="11" Foreground="{DynamicResource StudioTextMuted}" />
                                     </Grid>
@@ -454,7 +492,7 @@
 
                                 <ScrollViewer Grid.Row="1" Padding="8">
                                     <StackPanel Spacing="6">
-                                        <TextBlock Text="Ajoutez un ou plusieurs dossiers de photos à renommer ou classer."
+                                        <TextBlock Text="{DynamicResource Images.Folders.Empty}"
                                                    TextWrapping="Wrap" FontSize="11.5"
                                                    Foreground="{DynamicResource StudioTextMuted}"
                                                    IsVisible="{Binding !HasImages}" Margin="4 8" />
@@ -472,7 +510,6 @@
                                                         </StackPanel>
                                                         <Button Grid.Column="1" Classes="studioGhost"
                                                                 Content="×" Width="24" Height="24" Padding="0"
-                                                                ToolTip.Tip="Retirer le dossier"
                                                                 Command="{Binding $parent[views:MainWindow].ViewModel.RemoveFolderCommand}"
                                                                 CommandParameter="{Binding}" />
                                                     </Grid>
@@ -483,71 +520,73 @@
                                 </ScrollViewer>
 
                                 <Border Grid.Row="2" Padding="10" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 1 0 0">
-                                    <Button Content="+ Ajouter un dossier" HorizontalAlignment="Stretch"
+                                    <Button Content="{DynamicResource Images.Btn.AddFolderFull}" HorizontalAlignment="Stretch"
                                             HorizontalContentAlignment="Center"
                                             Command="{Binding AddFolderCommand}" />
                                 </Border>
                             </Grid>
                         </Border>
 
-                        <GridSplitter Grid.Column="1" Classes="studioSplitter" Width="2" ResizeDirection="Columns"
+                        <GridSplitter Grid.Column="1" Classes="studioSplitter" Width="3" ResizeDirection="Columns"
+                                      ResizeBehavior="PreviousAndNext"
                                       IsVisible="{Binding ImagesShowLeftPanel}" />
 
                         <!-- CENTER PANE: Interactive Pattern Bar + Rename Preview Table -->
                         <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*" Background="{DynamicResource StudioBgBase}">
                             <Border Grid.Row="0" Classes="studioPanelHeader">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Text="APERÇU DU RENOMMAGE" Classes="panelTitle" VerticalAlignment="Center" />
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Images.Panel.Preview}" Classes="panelTitle" VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="1" Text="{Binding ImagesSummaryText}"
-                                               FontSize="11" Foreground="{DynamicResource StudioTextSecondary}" />
+                                               FontSize="11" Foreground="{DynamicResource StudioTextSecondary}"
+                                               HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
                                 </Grid>
                             </Border>
 
                             <!-- Quick Token Builder Strip -->
                             <Border Grid.Row="1" Background="{DynamicResource StudioBgPanel}"
                                     BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 0 1"
-                                    Padding="12 10">
-                                <StackPanel Spacing="8">
+                                    Padding="10 8">
+                                <StackPanel Spacing="7">
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                         <TextBox Grid.Column="0"
                                                  Text="{Binding CustomFormat, Mode=TwoWay}"
                                                  IsVisible="{Binding IsSelectExifVisible}"
                                                  FontFamily="JetBrains Mono, Menlo, Consolas, monospace"
-                                                 PlaceholderText="Composez avec des jetons : %datetaken,YYYY-MM-DD%_%camera_model%" />
+                                                 PlaceholderText="{DynamicResource Images.Placeholder.CustomFormat}" />
                                         <TextBox Grid.Column="0"
                                                  Text="{Binding CustomDateFormat, Mode=TwoWay}"
                                                  IsVisible="{Binding IsCustomDateFormat}"
                                                  FontFamily="JetBrains Mono, Menlo, Consolas, monospace"
-                                                 PlaceholderText="Format date personnalisé (ex. YYYY-MM-DD_HHMMSS)" />
-                                        <Border Grid.Column="0" Classes="studioSection" Padding="10 6"
+                                                 PlaceholderText="{DynamicResource Images.Placeholder.CustomDate}" />
+                                        <Border Grid.Column="0" Classes="studioSection" Padding="8 5"
                                                 IsVisible="{Binding !IsSelectExifVisible}">
                                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"
                                                   IsVisible="{Binding !IsCustomDateFormat}">
-                                                <TextBlock Text="Motif actif :" FontSize="11.5"
+                                                <TextBlock Text="{DynamicResource Images.Label.ActivePattern}" FontSize="11.5"
                                                            Foreground="{DynamicResource StudioTextMuted}" VerticalAlignment="Center" />
                                                 <TextBlock Grid.Column="1" Text="{Binding SelectedDateRenamerPattern.Name}"
                                                            Classes="mono" Foreground="{DynamicResource StudioAccentSage}"
-                                                           VerticalAlignment="Center" />
+                                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                             </Grid>
                                         </Border>
-                                        <Button Grid.Column="1" Content="Actualiser l'aperçu"
+                                        <Button Grid.Column="1" Content="{DynamicResource Images.Btn.RefreshPreview}"
                                                 Command="{Binding ValidateCustomFormatCommand}" />
                                     </Grid>
 
-                                    <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="4">
-                                        <TextBlock Text="Jetons rapides :" FontSize="11" VerticalAlignment="Center"
+                                    <WrapPanel Orientation="Horizontal" ItemSpacing="5" LineSpacing="4">
+                                        <TextBlock Text="{DynamicResource Images.Label.QuickTokens}" FontSize="11" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource StudioTextMuted}" Margin="0 0 4 0" />
-                                        <Button Classes="tokenChip" Content="+ Date prise de vue"
+                                        <Button Classes="tokenChip" Content="{DynamicResource Images.Token.DateTaken}"
                                                 Command="{Binding InsertTokenCommand}" CommandParameter="%datetaken,YYYY-MM-DD%" />
-                                        <Button Classes="tokenChip" Content="+ Date &amp; Heure"
+                                        <Button Classes="tokenChip" Content="{DynamicResource Images.Token.DateTime}"
                                                 Command="{Binding InsertTokenCommand}" CommandParameter="%datetaken,YYYY-MM-DD_HHMMSS%" />
-                                        <Button Classes="tokenChip" Content="+ Année"
+                                        <Button Classes="tokenChip" Content="{DynamicResource Images.Token.Year}"
                                                 Command="{Binding InsertTokenCommand}" CommandParameter="%year%" />
-                                        <Button Classes="tokenChip" Content="+ Mois"
+                                        <Button Classes="tokenChip" Content="{DynamicResource Images.Token.Month}"
                                                 Command="{Binding InsertTokenCommand}" CommandParameter="%month%" />
-                                        <Button Classes="tokenChip" Content="+ Nom du mois"
+                                        <Button Classes="tokenChip" Content="{DynamicResource Images.Token.MonthName}"
                                                 Command="{Binding InsertTokenCommand}" CommandParameter="%monthname%" />
-                                        <Button Classes="tokenChip" Content="Explorateur EXIF…"
+                                        <Button Classes="tokenChip" Content="{DynamicResource Images.Btn.ExifExplorer}"
                                                 Command="{Binding ShowExifExplorerCommand}" />
                                     </WrapPanel>
                                 </StackPanel>
@@ -556,29 +595,31 @@
                             <!-- Multi-column Preview Table -->
                             <Panel Grid.Row="2">
                                 <views:RenamePreviewer IsVisible="{Binding HasImages}" />
-                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10"
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="16"
                                             IsVisible="{Binding !HasImages}">
-                                    <TextBlock Text="Aucune photo dans l'atelier" FontSize="16" FontWeight="SemiBold"
+                                    <TextBlock Text="{DynamicResource Images.Empty.Title}" FontSize="16" FontWeight="SemiBold"
                                                HorizontalAlignment="Center" />
-                                    <TextBlock Text="Ajoutez un dossier de photos (Ctrl+O) pour prévisualiser les nouveaux noms avant toute modification."
+                                    <TextBlock Text="{DynamicResource Images.Empty.Desc}"
                                                Foreground="{DynamicResource StudioTextMuted}" TextWrapping="Wrap"
                                                MaxWidth="420" TextAlignment="Center" />
-                                    <Button Content="+ Ajouter un dossier" Classes="studioPrimary"
+                                    <Button Content="{DynamicResource Images.Btn.AddFolderFull}" Classes="studioPrimary"
                                             HorizontalAlignment="Center" Command="{Binding AddFolderCommand}" />
                                 </StackPanel>
                             </Panel>
                         </Grid>
 
-                        <GridSplitter Grid.Column="3" Classes="studioSplitter" Width="2" ResizeDirection="Columns"
+                        <GridSplitter Grid.Column="3" Classes="studioSplitter" Width="3" ResizeDirection="Columns"
+                                      ResizeBehavior="PreviousAndNext"
                                       IsVisible="{Binding ImagesShowInspector}" />
 
                         <!-- RIGHT PANE: Studio Inspector -->
-                        <Border Grid.Column="4" Width="300" Classes="studioPanel"
+                        <Border Grid.Column="4" Classes="studioPanel"
+                                HorizontalAlignment="Stretch"
                                 BorderBrush="{DynamicResource StudioBorder}" BorderThickness="1 0 0 0"
                                 IsVisible="{Binding ImagesShowInspector}">
                             <Grid RowDefinitions="Auto,Auto,*,Auto">
                                 <Border Grid.Row="0" Classes="studioPanelHeader">
-                                    <TextBlock Text="INSPECTEUR" Classes="panelTitle" />
+                                    <TextBlock Text="{DynamicResource Images.Panel.Inspector}" Classes="panelTitle" />
                                 </Border>
 
                                 <!-- Segmented Inspector Tabs -->
@@ -586,20 +627,23 @@
                                         Background="{DynamicResource StudioBgToolbar}">
                                     <UniformGrid Rows="1">
                                         <Button Classes="inspectorTab" Classes.active="{Binding IsImagesPatternTab}"
-                                                Content="Modèle" Command="{Binding SelectImagesInspectorTabCommand}" CommandParameter="0" />
+                                                Content="{DynamicResource Images.Tab.Pattern}"
+                                                Command="{Binding SelectImagesInspectorTabCommand}" CommandParameter="0" />
                                         <Button Classes="inspectorTab" Classes.active="{Binding IsImagesFolderTab}"
-                                                Content="Dossiers" Command="{Binding SelectImagesInspectorTabCommand}" CommandParameter="1" />
+                                                Content="{DynamicResource Images.Tab.Folders}"
+                                                Command="{Binding SelectImagesInspectorTabCommand}" CommandParameter="1" />
                                         <Button Classes="inspectorTab" Classes.active="{Binding IsImagesExifTab}"
-                                                Content="EXIF" Command="{Binding SelectImagesInspectorTabCommand}" CommandParameter="2" />
+                                                Content="{DynamicResource Images.Tab.Exif}"
+                                                Command="{Binding SelectImagesInspectorTabCommand}" CommandParameter="2" />
                                     </UniformGrid>
                                 </Border>
 
                                 <ScrollViewer Grid.Row="2" Padding="12">
                                     <Panel>
-                                        <!-- Tab 0: Modèle -->
+                                        <!-- Tab 0: Pattern -->
                                         <StackPanel Spacing="12" IsVisible="{Binding IsImagesPatternTab}">
                                             <StackPanel IsVisible="{Binding !IsCustomSelected}">
-                                                <TextBlock Text="Source de date" Classes="fieldLabel" />
+                                                <TextBlock Text="{DynamicResource Images.Label.DateSource}" Classes="fieldLabel" />
                                                 <ComboBox HorizontalAlignment="Stretch"
                                                           ItemsSource="{Binding RenamerDateTypes}"
                                                           SelectedItem="{Binding SelectedRenamerDateType, Mode=TwoWay}">
@@ -612,7 +656,7 @@
                                             </StackPanel>
 
                                             <StackPanel>
-                                                <TextBlock Text="Modèle de renommage" Classes="fieldLabel" />
+                                                <TextBlock Text="{DynamicResource Images.Label.RenamePattern}" Classes="fieldLabel" />
                                                 <ComboBox HorizontalAlignment="Stretch"
                                                           ItemsSource="{Binding BuiltInRenamerPatterns}"
                                                           SelectedItem="{Binding SelectedDateRenamerPattern, Mode=TwoWay}">
@@ -626,76 +670,78 @@
                                             </StackPanel>
 
                                             <StackPanel IsVisible="{Binding IsSelectExifVisible}" Spacing="6">
-                                                <TextBlock Text="Format personnalisé (jetons EXIF &amp; dates)" Classes="fieldLabel" />
+                                                <TextBlock Text="{DynamicResource Images.Label.CustomFormat}" Classes="fieldLabel" />
                                                 <TextBox Text="{Binding CustomFormat, Mode=TwoWay}"
                                                          FontFamily="JetBrains Mono, Menlo, Consolas, monospace"
                                                          PlaceholderText="%datetaken,YYYY-MM-DD%_%make%" />
-                                                <Button Content="Appliquer le format" HorizontalAlignment="Stretch"
+                                                <Button Content="{DynamicResource Images.Btn.ApplyFormat}" HorizontalAlignment="Stretch"
                                                         Command="{Binding ValidateCustomFormatCommand}" />
                                             </StackPanel>
 
                                             <StackPanel IsVisible="{Binding IsCustomDateFormat}" Spacing="6">
-                                                <TextBlock Text="Format de date personnalisé" Classes="fieldLabel" />
+                                                <TextBlock Text="{DynamicResource Images.Label.CustomDateFormat}" Classes="fieldLabel" />
                                                 <TextBox Text="{Binding CustomDateFormat, Mode=TwoWay}"
                                                          FontFamily="JetBrains Mono, Menlo, Consolas, monospace"
                                                          PlaceholderText="YYYY-MM-DD_HHMMSS" />
-                                                <Button Content="Appliquer le format" HorizontalAlignment="Stretch"
+                                                <Button Content="{DynamicResource Images.Btn.ApplyFormat}" HorizontalAlignment="Stretch"
                                                         Command="{Binding ValidateCustomFormatCommand}" />
                                             </StackPanel>
 
                                             <Separator Background="{DynamicResource StudioBorder}" />
 
-                                            <ToggleSwitch Content="Organiser en sous-dossiers"
-                                                          OnContent="Activé" OffContent="Désactivé"
+                                            <ToggleSwitch Content="{DynamicResource Images.Toggle.Organize}"
+                                                          OnContent="{DynamicResource Common.On}"
+                                                          OffContent="{DynamicResource Common.Off}"
                                                           IsChecked="{Binding OrganizeIntoFolders, Mode=TwoWay}" />
 
                                             <StackPanel IsVisible="{Binding OrganizeIntoFolders}" Spacing="6">
-                                                <TextBlock Text="Hiérarchie de dossiers" Classes="fieldLabel" />
+                                                <TextBlock Text="{DynamicResource Images.Label.FolderPattern}" Classes="fieldLabel" />
                                                 <TextBox Text="{Binding FolderPattern, Mode=TwoWay}"
                                                          FontFamily="JetBrains Mono, Menlo, Consolas, monospace"
                                                          PlaceholderText="%year%/%month%" />
                                                 <TextBlock Text="{Binding FolderPreviewSample, StringFormat='→ {0}/'}"
                                                            Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
-                                                <Button Content="Mettre à jour l'aperçu" HorizontalAlignment="Stretch"
+                                                <Button Content="{DynamicResource Images.Btn.UpdatePreview}" HorizontalAlignment="Stretch"
                                                         Command="{Binding ValidateCustomFormatCommand}" />
                                             </StackPanel>
                                         </StackPanel>
 
-                                        <!-- Tab 1: Dossiers -->
+                                        <!-- Tab 1: Folders -->
                                         <StackPanel Spacing="12" IsVisible="{Binding IsImagesFolderTab}">
-                                            <ToggleSwitch Content="Organiser en sous-dossiers"
-                                                          OnContent="Activé" OffContent="Désactivé"
+                                            <ToggleSwitch Content="{DynamicResource Images.Toggle.Organize}"
+                                                          OnContent="{DynamicResource Common.On}"
+                                                          OffContent="{DynamicResource Common.Off}"
                                                           IsChecked="{Binding OrganizeIntoFolders, Mode=TwoWay}" />
                                             <StackPanel Spacing="6">
-                                                <TextBlock Text="Motif de sous-dossiers" Classes="fieldLabel" />
+                                                <TextBlock Text="{DynamicResource Images.Label.FolderPattern}" Classes="fieldLabel" />
                                                 <TextBox Text="{Binding FolderPattern, Mode=TwoWay}"
                                                          FontFamily="JetBrains Mono, Menlo, Consolas, monospace"
                                                          PlaceholderText="%year%/%month%" />
-                                                <TextBlock Text="{Binding FolderPreviewSample, StringFormat='Exemple résolu : {0}/'}"
+                                                <TextBlock Text="{Binding FolderPreviewSample, StringFormat='→ {0}/'}"
                                                            Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
-                                                <TextBlock Text="Jetons pris en charge : %year%, %month%, %monthname%, %datetaken,YYYY-MM% ou tout jeton issu de l'Explorateur EXIF."
+                                                <TextBlock Text="{DynamicResource Images.FolderTokensHelp}"
                                                            FontSize="11" TextWrapping="Wrap"
                                                            Foreground="{DynamicResource StudioTextMuted}" />
-                                                <Button Content="Mettre à jour l'aperçu" HorizontalAlignment="Stretch"
+                                                <Button Content="{DynamicResource Images.Btn.UpdatePreview}" HorizontalAlignment="Stretch"
                                                         Command="{Binding ValidateCustomFormatCommand}" />
                                             </StackPanel>
                                         </StackPanel>
 
                                         <!-- Tab 2: EXIF -->
                                         <StackPanel Spacing="10" IsVisible="{Binding IsImagesExifTab}">
-                                            <TextBlock Text="Explorateur de jetons EXIF" FontWeight="SemiBold" />
-                                            <TextBlock Text="Analysez les métadonnées réellement présentes dans vos photos pour insérer des champs comme le boîtier, l'objectif ou la date exacte."
+                                            <TextBlock Text="{DynamicResource Images.ExifTab.Title}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{DynamicResource Images.ExifTab.Desc}"
                                                        TextWrapping="Wrap" FontSize="11.5"
                                                        Foreground="{DynamicResource StudioTextSecondary}" />
-                                            <Button Content="Ouvrir l'Explorateur EXIF (Ctrl+E)" Classes="studioPrimary"
+                                            <Button Content="{DynamicResource Images.ExifTab.Btn}" Classes="studioPrimary"
                                                     HorizontalAlignment="Stretch"
                                                     Command="{Binding ShowExifExplorerCommand}" />
                                             <Border Classes="studioSection" Padding="10">
                                                 <StackPanel Spacing="4">
-                                                    <TextBlock Text="Jetons intégrés utiles" FontSize="11" FontWeight="SemiBold" />
-                                                    <TextBlock Text="%datetaken,YYYY-MM-DD_HHMMSS%" Classes="mono" FontSize="11" Foreground="{DynamicResource StudioAccentSage}" />
-                                                    <TextBlock Text="%datecreated% · %datemodified%" Classes="mono" FontSize="11" Foreground="{DynamicResource StudioTextSecondary}" />
-                                                    <TextBlock Text="%year% · %month% · %monthname%" Classes="mono" FontSize="11" Foreground="{DynamicResource StudioTextSecondary}" />
+                                                    <TextBlock Text="{DynamicResource Images.ExifTab.BuiltIn}" FontSize="11" FontWeight="SemiBold" />
+                                                    <TextBlock Text="%datetaken,YYYY-MM-DD_HHMMSS%" Classes="mono" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource StudioAccentSage}" />
+                                                    <TextBlock Text="%datecreated% · %datemodified%" Classes="mono" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
+                                                    <TextBlock Text="%year% · %month% · %monthname%" Classes="mono" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
                                                 </StackPanel>
                                             </Border>
                                         </StackPanel>
@@ -717,7 +763,7 @@
                     <views:ExifGpsEditorView DataContext="{Binding ExifGpsEditor}" />
                 </Panel>
 
-                <!-- ── WORKSPACE 3 : Vidéos ─────────────────────────────────── -->
+                <!-- ── WORKSPACE 3 : Videos ─────────────────────────────────── -->
                 <Panel IsVisible="{Binding IsVideosActive}">
                     <views:VideoCompressorView DataContext="{Binding VideoCompressor}" />
                 </Panel>
@@ -730,19 +776,19 @@
             </Panel>
         </DockPanel>
 
-        <!-- ══ PREFERENCES STUDIO MODAL OVERLAY ══════════════════════════════ -->
+        <!-- ══ RESPONSIVE PREFERENCES STUDIO MODAL OVERLAY ═══════════════════ -->
         <Grid IsVisible="{Binding IsPreferencesOpen}" Background="{DynamicResource StudioModalBackdrop}" ZIndex="900">
-            <Border Classes="studioModal" Width="820" Height="540"
-                    HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
+            <Border Classes="studioModal" MaxWidth="820" MaxHeight="560" Margin="20"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ClipToBounds="True">
                 <Grid RowDefinitions="Auto,*,Auto">
-                    <!-- Modal Title Bar -->
+                    <!-- Modal Title Bar (no em-dash) -->
                     <Border Grid.Row="0" Background="{DynamicResource StudioBgToolbar}"
                             BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 0 1"
-                            Padding="16 11">
+                            Padding="16 10">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                 <TextBlock Text="⚙" FontSize="14" Foreground="{DynamicResource StudioAccentOrange}" />
-                                <TextBlock Text="Préférences — TidyMemo" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource Pref.Title}" FontSize="14" FontWeight="SemiBold" />
                             </StackPanel>
                             <Button Grid.Column="1" Classes="studioGhost" Content="✕" Width="28" Height="28" Padding="0"
                                     Command="{Binding ClosePreferencesCommand}" />
@@ -750,219 +796,240 @@
                     </Border>
 
                     <!-- Modal Body: Left Sidebar + Right Content -->
-                    <Grid Grid.Row="1" ColumnDefinitions="210,*">
-                        <Border Grid.Column="0" Background="{DynamicResource StudioBgDeep}"
-                                BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 1 0"
-                                Padding="0 10">
-                            <StackPanel Spacing="2">
-                                <Button Classes="prefNavItem" Classes.active="{Binding IsPrefGeneral}"
-                                        Content="Général &amp; Apparence"
-                                        Command="{Binding SelectPreferencesSectionCommand}" CommandParameter="0" />
-                                <Button Classes="prefNavItem" Classes.active="{Binding IsPrefEngines}"
-                                        Content="Moteurs (FFmpeg &amp; ExifTool)"
-                                        Command="{Binding SelectPreferencesSectionCommand}" CommandParameter="1" />
-                                <Button Classes="prefNavItem" Classes.active="{Binding IsPrefOutput}"
-                                        Content="Sortie &amp; Sauvegardes"
-                                        Command="{Binding SelectPreferencesSectionCommand}" CommandParameter="2" />
-                                <Button Classes="prefNavItem" Classes.active="{Binding IsPrefShortcuts}"
-                                        Content="Raccourcis clavier"
-                                        Command="{Binding SelectPreferencesSectionCommand}" CommandParameter="3" />
-                                <Button Classes="prefNavItem" Classes.active="{Binding IsPrefCli}"
-                                        Content="Ligne de commande (CLI)"
-                                        Command="{Binding SelectPreferencesSectionCommand}" CommandParameter="4" />
-                            </StackPanel>
-                        </Border>
+                    <Grid Grid.Row="1" ColumnDefinitions="190,*">
+                        <ScrollViewer Grid.Column="0" Background="{DynamicResource StudioBgDeep}">
+                            <Border BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 1 0" Padding="0 8">
+                                <StackPanel Spacing="2">
+                                    <Button Classes="prefNavItem" Classes.active="{Binding IsPrefGeneral}"
+                                            Content="{DynamicResource Pref.Nav.General}"
+                                            Command="{Binding SelectPreferencesSectionCommand}" CommandParameter="0" />
+                                    <Button Classes="prefNavItem" Classes.active="{Binding IsPrefEngines}"
+                                            Content="{DynamicResource Pref.Nav.Engines}"
+                                            Command="{Binding SelectPreferencesSectionCommand}" CommandParameter="1" />
+                                    <Button Classes="prefNavItem" Classes.active="{Binding IsPrefOutput}"
+                                            Content="{DynamicResource Pref.Nav.Output}"
+                                            Command="{Binding SelectPreferencesSectionCommand}" CommandParameter="2" />
+                                    <Button Classes="prefNavItem" Classes.active="{Binding IsPrefShortcuts}"
+                                            Content="{DynamicResource Pref.Nav.Shortcuts}"
+                                            Command="{Binding SelectPreferencesSectionCommand}" CommandParameter="3" />
+                                    <Button Classes="prefNavItem" Classes.active="{Binding IsPrefCli}"
+                                            Content="{DynamicResource Pref.Nav.Cli}"
+                                            Command="{Binding SelectPreferencesSectionCommand}" CommandParameter="4" />
+                                </StackPanel>
+                            </Border>
+                        </ScrollViewer>
 
-                        <ScrollViewer Grid.Column="1" Padding="20">
+                        <ScrollViewer Grid.Column="1" Padding="18">
                             <Panel>
-                                <!-- Section 0: Général & Apparence -->
-                                <StackPanel Spacing="16" IsVisible="{Binding IsPrefGeneral}">
-                                    <TextBlock Text="Apparence Studio" FontSize="16" FontWeight="SemiBold" />
-                                    <TextBlock Text="Choisissez le thème de l'interface. Le thème Studio Sombre réduit la fatigue visuelle lors du tri photo/vidéo et du géotagging."
-                                               TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <Button Content="Studio Sombre (recommandé)"
-                                                Classes.studioPrimary="{Binding Settings.IsDarkTheme}"
-                                                Command="{Binding Settings.SetDarkThemeCommand}" />
-                                        <Button Content="Studio Clair"
-                                                Classes.studioPrimary="{Binding Settings.IsLightTheme}"
-                                                Command="{Binding Settings.SetLightThemeCommand}" />
+                                <!-- Section 0: Language & Appearance -->
+                                <StackPanel Spacing="18" IsVisible="{Binding IsPrefGeneral}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="{DynamicResource Pref.Lang.Title}" FontSize="15" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Pref.Lang.Desc}"
+                                                   TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
+                                        <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                                            <Button Content="Auto (Système / System)"
+                                                    Classes.studioPrimary="{Binding Settings.IsAutoLanguage}"
+                                                    Command="{Binding Settings.SetLanguageCommand}" CommandParameter="auto" />
+                                            <Button Content="Français"
+                                                    Classes.studioPrimary="{Binding Settings.IsFrenchLanguage}"
+                                                    Command="{Binding Settings.SetLanguageCommand}" CommandParameter="fr" />
+                                            <Button Content="English"
+                                                    Classes.studioPrimary="{Binding Settings.IsEnglishLanguage}"
+                                                    Command="{Binding Settings.SetLanguageCommand}" CommandParameter="en" />
+                                        </WrapPanel>
+                                    </StackPanel>
+
+                                    <Separator Background="{DynamicResource StudioBorder}" />
+
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="{DynamicResource Pref.Theme.Title}" FontSize="15" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Pref.Theme.Desc}"
+                                                   TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" />
+                                        <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                                            <Button Content="{DynamicResource Pref.Theme.DarkBtn}"
+                                                    Classes.studioPrimary="{Binding Settings.IsDarkTheme}"
+                                                    Command="{Binding Settings.SetDarkThemeCommand}" />
+                                            <Button Content="{DynamicResource Pref.Theme.LightBtn}"
+                                                    Classes.studioPrimary="{Binding Settings.IsLightTheme}"
+                                                    Command="{Binding Settings.SetLightThemeCommand}" />
+                                        </WrapPanel>
                                     </StackPanel>
                                 </StackPanel>
 
-                                <!-- Section 1: Moteurs (FFmpeg & ExifTool) -->
-                                <StackPanel Spacing="18" IsVisible="{Binding IsPrefEngines}">
+                                <!-- Section 1: Engines (FFmpeg & ExifTool) -->
+                                <StackPanel Spacing="16" IsVisible="{Binding IsPrefEngines}">
                                     <!-- FFmpeg -->
                                     <StackPanel Spacing="8">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <TextBlock Text="FFmpeg (Vidéos &amp; SlideTune)" FontSize="14" FontWeight="SemiBold" />
-                                            <Border Grid.Column="1" Classes="pillSuccess" IsVisible="{Binding Settings.IsFfmpegConfigured}">
-                                                <TextBlock Text="✓ Configuré" FontSize="11" Foreground="{DynamicResource StudioAccentSage}" />
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <TextBlock Text="{DynamicResource Pref.Engines.FfmpegTitle}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <Border Grid.Column="1" Classes="pillSuccess" IsVisible="{Binding Settings.IsFfmpegConfigured}" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Pref.Status.Configured}" FontSize="11" Foreground="{DynamicResource StudioAccentSage}" />
                                             </Border>
-                                            <Border Grid.Column="1" Classes="pillWarning" IsVisible="{Binding !Settings.IsFfmpegConfigured}">
-                                                <TextBlock Text="Non configuré" FontSize="11" Foreground="{DynamicResource StudioWarningText}" />
+                                            <Border Grid.Column="1" Classes="pillWarning" IsVisible="{Binding !Settings.IsFfmpegConfigured}" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Pref.Status.NotConfigured}" FontSize="11" Foreground="{DynamicResource StudioWarningText}" />
                                             </Border>
                                         </Grid>
-                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
-                                            <TextBox Grid.Column="0" Text="{Binding Settings.FfmpegPath, Mode=TwoWay}"
-                                                     PlaceholderText="Chemin vers ffmpeg / ffmpeg.exe…" />
-                                            <Button Grid.Column="1" Content="Parcourir…" Command="{Binding Settings.BrowseFfmpegCommand}" />
-                                            <Button Grid.Column="2" Content="Télécharger" Classes="studioPrimary"
+                                        <TextBox Text="{Binding Settings.FfmpegPath, Mode=TwoWay}"
+                                                 PlaceholderText="ffmpeg / ffmpeg.exe" />
+                                        <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
+                                            <Button Content="{DynamicResource Common.Browse}" Command="{Binding Settings.BrowseFfmpegCommand}" />
+                                            <Button Content="{DynamicResource Common.Download}" Classes="studioPrimary"
                                                     Command="{Binding Settings.DownloadFfmpegCommand}" />
-                                        </Grid>
+                                            <TextBlock Text="{Binding Settings.DetectedPlatform}" FontSize="11"
+                                                       Foreground="{DynamicResource StudioTextMuted}" VerticalAlignment="Center" Margin="4 0" />
+                                        </WrapPanel>
                                         <ProgressBar Minimum="0" Maximum="100" Height="4"
                                                      Value="{Binding Settings.FfmpegDownloadProgress}"
                                                      IsVisible="{Binding Settings.IsDownloadingFfmpeg}" />
                                         <TextBlock Text="{Binding Settings.FfmpegDownloadStatus}" FontSize="11"
                                                    IsVisible="{Binding !!Settings.FfmpegDownloadStatus}"
                                                    Foreground="{DynamicResource StudioTextSecondary}" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding Settings.DetectedPlatform, StringFormat='Plateforme détectée : {0}'}"
-                                                   FontSize="11" Foreground="{DynamicResource StudioTextMuted}" />
                                     </StackPanel>
 
                                     <Separator Background="{DynamicResource StudioBorder}" />
 
                                     <!-- ExifTool -->
                                     <StackPanel Spacing="8">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <TextBlock Text="ExifTool (Métadonnées EXIF &amp; GPS)" FontSize="14" FontWeight="SemiBold" />
-                                            <Border Grid.Column="1" Classes="pillSuccess" IsVisible="{Binding Settings.IsExifToolConfigured}">
-                                                <TextBlock Text="{Binding Settings.ExifToolManifestVersion, StringFormat='✓ Vérifié SHA-256 · v{0}'}"
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <TextBlock Text="{DynamicResource Pref.Engines.ExifToolTitle}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <Border Grid.Column="1" Classes="pillSuccess" IsVisible="{Binding Settings.IsExifToolConfigured}" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Settings.ExifToolManifestVersion, StringFormat='✓ SHA-256 · v{0}'}"
                                                            FontSize="11" Foreground="{DynamicResource StudioAccentSage}" />
                                             </Border>
-                                            <Border Grid.Column="1" Classes="pillWarning" IsVisible="{Binding !Settings.IsExifToolConfigured}">
-                                                <TextBlock Text="Non configuré" FontSize="11" Foreground="{DynamicResource StudioWarningText}" />
+                                            <Border Grid.Column="1" Classes="pillWarning" IsVisible="{Binding !Settings.IsExifToolConfigured}" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Pref.Status.NotConfigured}" FontSize="11" Foreground="{DynamicResource StudioWarningText}" />
                                             </Border>
                                         </Grid>
-                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
-                                            <TextBox Grid.Column="0" Text="{Binding Settings.ExifToolPath, Mode=TwoWay}"
-                                                     PlaceholderText="Chemin vers exiftool / exiftool.exe…" />
-                                            <Button Grid.Column="1" Content="Parcourir…" Command="{Binding Settings.BrowseExifToolCommand}" />
-                                            <Button Grid.Column="2" Content="Détecter" Command="{Binding Settings.DetectExifToolCommand}" />
-                                            <Button Grid.Column="3" Content="Télécharger" Classes="studioPrimary"
+                                        <TextBox Text="{Binding Settings.ExifToolPath, Mode=TwoWay}"
+                                                 PlaceholderText="exiftool / exiftool.exe" />
+                                        <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
+                                            <Button Content="{DynamicResource Common.Browse}" Command="{Binding Settings.BrowseExifToolCommand}" />
+                                            <Button Content="{DynamicResource Common.Detect}" Command="{Binding Settings.DetectExifToolCommand}" />
+                                            <Button Content="{DynamicResource Common.Download}" Classes="studioPrimary"
                                                     Command="{Binding Settings.DownloadExifToolCommand}" />
-                                        </Grid>
+                                        </WrapPanel>
                                         <ProgressBar Minimum="0" Maximum="100" Height="4"
                                                      Value="{Binding Settings.ExifToolDownloadProgress}"
                                                      IsVisible="{Binding Settings.IsDownloadingExifTool}" />
                                         <TextBlock Text="{Binding Settings.ExifToolDownloadStatus}" FontSize="11"
                                                    IsVisible="{Binding !!Settings.ExifToolDownloadStatus}"
                                                    Foreground="{DynamicResource StudioTextSecondary}" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding Settings.ExifToolCacheDirectory, StringFormat='Dossier cache : {0}'}"
-                                                   FontSize="11" Foreground="{DynamicResource StudioTextMuted}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Settings.ExifToolCacheDirectory}"
+                                                   FontSize="10.5" Foreground="{DynamicResource StudioTextMuted}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </StackPanel>
 
-                                <!-- Section 2: Sortie & Sauvegardes -->
-                                <StackPanel Spacing="16" IsVisible="{Binding IsPrefOutput}">
-                                    <TextBlock Text="Sortie Vidéo" FontSize="14" FontWeight="SemiBold" />
-                                    <ToggleSwitch Content="Activer l'atelier Vidéos (requiert FFmpeg)"
-                                                  OnContent="Activé" OffContent="Désactivé"
+                                <!-- Section 2: Output & Backups -->
+                                <StackPanel Spacing="14" IsVisible="{Binding IsPrefOutput}">
+                                    <TextBlock Text="{DynamicResource Pref.Output.VideoTitle}" FontSize="14" FontWeight="SemiBold" />
+                                    <ToggleSwitch Content="{DynamicResource Pref.Output.EnableVideo}"
+                                                  OnContent="{DynamicResource Common.On}" OffContent="{DynamicResource Common.Off}"
                                                   IsChecked="{Binding Settings.IsVideoCompressionEnabled, Mode=TwoWay}"
                                                   IsEnabled="{Binding Settings.IsFfmpegConfigured}" />
                                     <StackPanel Spacing="4">
-                                        <TextBlock Text="Sous-dossier de sortie vidéo (dans le dossier source)" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Video.Out.Subfolder}" Classes="fieldLabel" />
                                         <TextBox Text="{Binding Settings.OutputSubfolderName, Mode=TwoWay}"
                                                  MaxWidth="260" HorizontalAlignment="Left" PlaceholderText="Final" />
                                     </StackPanel>
 
                                     <Separator Background="{DynamicResource StudioBorder}" />
 
-                                    <TextBlock Text="Écriture EXIF &amp; GPS (ExifTool)" FontSize="14" FontWeight="SemiBold" />
-                                    <CheckBox Content="Préserver la date de modification du fichier (-P)"
+                                    <TextBlock Text="{DynamicResource Pref.Output.ExifTitle}" FontSize="14" FontWeight="SemiBold" />
+                                    <CheckBox Content="{DynamicResource Pref.Output.PreserveDate}"
                                               IsChecked="{Binding Settings.ExifToolPreserveModifyDate, Mode=TwoWay}" />
-                                    <CheckBox Content="Créer une copie de sauvegarde (_original) avant écriture"
+                                    <CheckBox Content="{DynamicResource Pref.Output.Backups}"
                                               IsChecked="{Binding Settings.ExifToolCreateBackups, Mode=TwoWay}" />
                                 </StackPanel>
 
-                                <!-- Section 3: Raccourcis clavier -->
+                                <!-- Section 3: Keyboard Shortcuts -->
                                 <StackPanel Spacing="10" IsVisible="{Binding IsPrefShortcuts}">
-                                    <TextBlock Text="Raccourcis clavier Studio" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock Text="{DynamicResource Pref.Shortcuts.Title}" FontSize="15" FontWeight="SemiBold" />
                                     <Border Classes="studioSection" Padding="12">
-                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
-                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Ajouter un dossier / des fichiers" />
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Pref.Shortcuts.Add}" TextWrapping="Wrap" />
                                             <TextBlock Grid.Row="0" Grid.Column="1" Text="Ctrl+O / Ctrl+Shift+O" Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
-                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Enregistrer (EXIF ou projet SlideTune)" />
+                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Pref.Shortcuts.Save}" TextWrapping="Wrap" />
                                             <TextBlock Grid.Row="1" Grid.Column="1" Text="Ctrl+S" Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
-                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Nouveau / Ouvrir projet SlideTune" />
+                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Pref.Shortcuts.Project}" TextWrapping="Wrap" />
                                             <TextBlock Grid.Row="2" Grid.Column="1" Text="Ctrl+N / Ctrl+P" Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
-                                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Changer d'atelier (Accueil / Médias / EXIF / Vidéos / SlideTune)" />
-                                            <TextBlock Grid.Row="3" Grid.Column="1" Text="Ctrl+0 … Ctrl+4" Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
-                                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Afficher / Masquer le panneau gauche" />
+                                            <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource Pref.Shortcuts.Workspaces}" TextWrapping="Wrap" />
+                                            <TextBlock Grid.Row="3" Grid.Column="1" Text="Ctrl+0 .. Ctrl+4" Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
+                                            <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource Pref.Shortcuts.LeftPanel}" TextWrapping="Wrap" />
                                             <TextBlock Grid.Row="4" Grid.Column="1" Text="F7" Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
-                                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Afficher / Masquer la Timeline SlideTune" />
+                                            <TextBlock Grid.Row="5" Grid.Column="0" Text="{DynamicResource Pref.Shortcuts.Timeline}" TextWrapping="Wrap" />
                                             <TextBlock Grid.Row="5" Grid.Column="1" Text="F8" Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
-                                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Afficher / Masquer l'Inspecteur" />
+                                            <TextBlock Grid.Row="6" Grid.Column="0" Text="{DynamicResource Pref.Shortcuts.Inspector}" TextWrapping="Wrap" />
                                             <TextBlock Grid.Row="6" Grid.Column="1" Text="F9" Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
-                                            <TextBlock Grid.Row="7" Grid.Column="0" Text="Explorateur EXIF / Charger trace GPX" />
+                                            <TextBlock Grid.Row="7" Grid.Column="0" Text="{DynamicResource Pref.Shortcuts.Tools}" TextWrapping="Wrap" />
                                             <TextBlock Grid.Row="7" Grid.Column="1" Text="Ctrl+E / Ctrl+T" Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
-                                            <TextBlock Grid.Row="8" Grid.Column="0" Text="Copier / Coller GPS" />
-                                            <TextBlock Grid.Row="8" Grid.Column="1" Text="Ctrl+Shift+C / Ctrl+Shift+V" Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
-                                            <TextBlock Grid.Row="9" Grid.Column="0" Text="Ouvrir les Préférences / Aide CLI" />
+                                            <TextBlock Grid.Row="8" Grid.Column="0" Text="{DynamicResource Pref.Shortcuts.GpsCopy}" TextWrapping="Wrap" />
+                                            <TextBlock Grid.Row="8" Grid.Column="1" Text="Ctrl+Shift+C / V" Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
+                                            <TextBlock Grid.Row="9" Grid.Column="0" Text="{DynamicResource Pref.Shortcuts.PrefHelp}" TextWrapping="Wrap" />
                                             <TextBlock Grid.Row="9" Grid.Column="1" Text="Ctrl+, / F1" Classes="mono" Foreground="{DynamicResource StudioAccentSage}" />
                                         </Grid>
                                     </Border>
                                 </StackPanel>
 
-                                <!-- Section 4: Ligne de commande (CLI) -->
+                                <!-- Section 4: Command Line (CLI) -->
                                 <StackPanel Spacing="12" IsVisible="{Binding IsPrefCli}">
-                                    <TextBlock Text="Interface en ligne de commande (Parité complète)" FontSize="15" FontWeight="SemiBold" />
-                                    <TextBlock Text="Chaque atelier dispose de commandes dédiées avec support --dry-run et --json. Documentation complète dans docs/cli.md."
+                                    <TextBlock Text="{DynamicResource Pref.Cli.Title}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{DynamicResource Pref.Cli.Desc}"
                                                TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" FontSize="12" />
 
                                     <Border Classes="studioSection" Padding="10">
                                         <StackPanel Spacing="8">
                                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                                 <StackPanel>
-                                                    <TextBlock Text="Médias &amp; Renommage" FontWeight="SemiBold" FontSize="11.5" />
+                                                    <TextBlock Text="{DynamicResource Menu.Workspace.Images}" FontWeight="SemiBold" FontSize="11.5" />
                                                     <TextBlock Text="TidyMemo images rename ./photos --recursive --pattern YYYY-MM-DD_HHMMSS --organize --dry-run"
                                                                Classes="mono" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource StudioAccentSage}" />
                                                 </StackPanel>
-                                                <Button Grid.Column="1" Content="Copier" VerticalAlignment="Center"
+                                                <Button Grid.Column="1" Content="{DynamicResource Common.Copy}" VerticalAlignment="Center"
                                                         Command="{Binding CopyCliSnippetCommand}"
                                                         CommandParameter="TidyMemo images rename ./photos --recursive --pattern YYYY-MM-DD_HHMMSS --organize --dry-run" />
                                             </Grid>
                                             <Separator Background="{DynamicResource StudioBorder}" />
                                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                                 <StackPanel>
-                                                    <TextBlock Text="EXIF &amp; GPS (synchronisation GPX &amp; édition)" FontWeight="SemiBold" FontSize="11.5" />
-                                                    <TextBlock Text="TidyMemo exif sync-track ./photos --track rando.gpx --tz 2 --dry-run"
+                                                    <TextBlock Text="{DynamicResource Pref.Cli.ExifLabel}" FontWeight="SemiBold" FontSize="11.5" />
+                                                    <TextBlock Text="TidyMemo exif sync-track ./photos --track hike.gpx --tz 2 --dry-run"
                                                                Classes="mono" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource StudioAccentSage}" />
                                                 </StackPanel>
-                                                <Button Grid.Column="1" Content="Copier" VerticalAlignment="Center"
+                                                <Button Grid.Column="1" Content="{DynamicResource Common.Copy}" VerticalAlignment="Center"
                                                         Command="{Binding CopyCliSnippetCommand}"
-                                                        CommandParameter="TidyMemo exif sync-track ./photos --track rando.gpx --tz 2 --dry-run" />
+                                                        CommandParameter="TidyMemo exif sync-track ./photos --track hike.gpx --tz 2 --dry-run" />
                                             </Grid>
                                             <Separator Background="{DynamicResource StudioBorder}" />
                                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                                 <StackPanel>
-                                                    <TextBlock Text="Boîte à outils Vidéo" FontWeight="SemiBold" FontSize="11.5" />
+                                                    <TextBlock Text="{DynamicResource Pref.Cli.VideoLabel}" FontWeight="SemiBold" FontSize="11.5" />
                                                     <TextBlock Text="TidyMemo video compress ./videos --preset balanced --codec h265 --recursive"
                                                                Classes="mono" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource StudioAccentSage}" />
                                                 </StackPanel>
-                                                <Button Grid.Column="1" Content="Copier" VerticalAlignment="Center"
+                                                <Button Grid.Column="1" Content="{DynamicResource Common.Copy}" VerticalAlignment="Center"
                                                         Command="{Binding CopyCliSnippetCommand}"
                                                         CommandParameter="TidyMemo video compress ./videos --preset balanced --codec h265 --recursive" />
                                             </Grid>
                                             <Separator Background="{DynamicResource StudioBorder}" />
                                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                                 <StackPanel>
-                                                    <TextBlock Text="SlideTune (projet ou création directe)" FontWeight="SemiBold" FontSize="11.5" />
-                                                    <TextBlock Text="TidyMemo slideshow create ./photos --output vacances.mp4 --transition fade --motion random"
+                                                    <TextBlock Text="{DynamicResource Pref.Cli.SlideLabel}" FontWeight="SemiBold" FontSize="11.5" />
+                                                    <TextBlock Text="TidyMemo slideshow create ./photos --output holiday.mp4 --transition fade --motion random"
                                                                Classes="mono" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource StudioAccentSage}" />
                                                 </StackPanel>
-                                                <Button Grid.Column="1" Content="Copier" VerticalAlignment="Center"
+                                                <Button Grid.Column="1" Content="{DynamicResource Common.Copy}" VerticalAlignment="Center"
                                                         Command="{Binding CopyCliSnippetCommand}"
-                                                        CommandParameter="TidyMemo slideshow create ./photos --output vacances.mp4 --transition fade --motion random" />
+                                                        CommandParameter="TidyMemo slideshow create ./photos --output holiday.mp4 --transition fade --motion random" />
                                             </Grid>
                                             <Separator Background="{DynamicResource StudioBorder}" />
                                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                                 <StackPanel>
-                                                    <TextBlock Text="Configuration &amp; Moteurs" FontWeight="SemiBold" FontSize="11.5" />
+                                                    <TextBlock Text="{DynamicResource Pref.Cli.ConfigLabel}" FontWeight="SemiBold" FontSize="11.5" />
                                                     <TextBlock Text="TidyMemo config show --json"
                                                                Classes="mono" FontSize="11" Foreground="{DynamicResource StudioAccentSage}" />
                                                 </StackPanel>
-                                                <Button Grid.Column="1" Content="Copier" VerticalAlignment="Center"
+                                                <Button Grid.Column="1" Content="{DynamicResource Common.Copy}" VerticalAlignment="Center"
                                                         Command="{Binding CopyCliSnippetCommand}"
                                                         CommandParameter="TidyMemo config show --json" />
                                             </Grid>
@@ -978,9 +1045,9 @@
                             BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 1 0 0"
                             Padding="16 10">
                         <Grid ColumnDefinitions="Auto,*,Auto">
-                            <Button Grid.Column="0" Content="Ouvrir le dossier de cache"
+                            <Button Grid.Column="0" Content="{DynamicResource Pref.Footer.OpenCache}"
                                     Command="{Binding Settings.OpenExifToolCacheCommand}" />
-                            <Button Grid.Column="2" Content="Fermer" Classes="studioPrimary"
+                            <Button Grid.Column="2" Content="{DynamicResource Common.Close}" Classes="studioPrimary"
                                     Command="{Binding ClosePreferencesCommand}" />
                         </Grid>
                     </Border>
@@ -988,23 +1055,55 @@
             </Border>
         </Grid>
 
-        <!-- ══ ABOUT MODAL OVERLAY ═══════════════════════════════════════════ -->
+        <!-- ══ RESPONSIVE ABOUT MODAL OVERLAY (Axel-Cleris Gailloty) ═══════ -->
         <Grid IsVisible="{Binding IsAboutOpen}" Background="{DynamicResource StudioModalBackdrop}" ZIndex="950">
-            <Border Classes="studioModal" Width="440" Padding="24"
+            <Border Classes="studioModal" MaxWidth="500" Margin="20" Padding="24"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
-                <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Image Source="/Assets/TidyMemo.png" Width="44" Height="44" />
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="TidyMemo Studio" FontSize="17" FontWeight="Bold" />
-                            <TextBlock Text="Vos souvenirs, enfin bien rangés — 100 % local."
-                                       FontSize="12" Foreground="{DynamicResource StudioTextSecondary}" />
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <Image Grid.Column="0" Source="/Assets/TidyMemo.png" Width="56" Height="56" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="TidyMemo" FontSize="20" FontWeight="Bold" />
+                                <Border Classes="pill" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding AppVersion}" Classes="mono" FontSize="11"
+                                               Foreground="{DynamicResource StudioAccentSage}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="{DynamicResource About.AuthorLine}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource StudioAccentOrange}" />
+                            <TextBlock Text="{DynamicResource About.Tagline}" TextWrapping="Wrap"
+                                       FontSize="11.5" Foreground="{DynamicResource StudioTextSecondary}" />
                         </StackPanel>
-                    </StackPanel>
-                    <TextBlock Text="Application open-source (licence MIT) pour renommer et classer vos photos, géolocaliser vos médias (EXIF/GPS/GPX), compresser vos vidéos et composer vos diaporamas SlideTune, en interface Studio ou en ligne de commande."
-                               TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource StudioTextSecondary}" />
-                    <Button Content="Fermer" Classes="studioPrimary" HorizontalAlignment="Right"
-                            Command="{Binding CloseAboutCommand}" />
+                    </Grid>
+
+                    <TextBlock Text="{DynamicResource About.Desc}"
+                               TextWrapping="Wrap" FontSize="12" LineHeight="18"
+                               Foreground="{DynamicResource StudioTextPrimary}" />
+
+                    <Border Classes="studioSection" Padding="10">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="{DynamicResource About.LanguagesLabel}" Classes="panelTitle" />
+                            <TextBlock Text="{DynamicResource About.LanguagesValue}" FontSize="12"
+                                       Foreground="{DynamicResource StudioAccentSage}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+                        <Button Content="{DynamicResource About.Btn.Website}" Classes="studioPrimary"
+                                Command="{Binding OpenWebsiteCommand}" />
+                        <Button Content="{DynamicResource About.Btn.GitHub}"
+                                Command="{Binding OpenGitHubCommand}" />
+                    </WrapPanel>
+
+                    <Separator Background="{DynamicResource StudioBorder}" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <TextBlock Grid.Column="0" Text="{DynamicResource About.Copyright}" FontSize="11"
+                                   Foreground="{DynamicResource StudioTextMuted}" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="{DynamicResource Common.Close}"
+                                Command="{Binding CloseAboutCommand}" />
+                    </Grid>
                 </StackPanel>
             </Border>
         </Grid>

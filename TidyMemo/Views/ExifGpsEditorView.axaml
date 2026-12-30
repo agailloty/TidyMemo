@@ -11,113 +11,109 @@
 
     <Grid RowDefinitions="Auto,Auto,*,Auto">
 
-        <!-- ── Row 0: ExifTool setup banner when missing ───────────────── -->
+        <!-- ── Row 0: Responsive ExifTool setup banner ─────────────────── -->
         <Border Grid.Row="0" Classes="warningCard" Margin="10 8 10 0"
                 IsVisible="{Binding !IsExifToolConfigured}">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                 <TextBlock Grid.Column="0" Text="!" FontSize="20" FontWeight="Bold"
                            Foreground="{DynamicResource StudioWarningText}" VerticalAlignment="Top" />
-                <StackPanel Grid.Column="1" Spacing="2">
-                    <TextBlock Text="ExifTool est nécessaire pour enregistrer les modifications EXIF/GPS et lire les métadonnées vidéo"
-                               FontWeight="SemiBold" />
+                <StackPanel Grid.Column="1" Spacing="6">
+                    <TextBlock Text="{DynamicResource Exif.Banner.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Settings.ExifToolConfigurationMessage}"
                                TextWrapping="Wrap" Foreground="{DynamicResource StudioTextSecondary}" FontSize="11.5" />
-                    <ProgressBar Minimum="0" Maximum="100" Height="4" Margin="0 4 0 0"
+                    <ProgressBar Minimum="0" Maximum="100" Height="4"
                                  Value="{Binding Settings.ExifToolDownloadProgress}"
                                  IsVisible="{Binding Settings.IsDownloadingExifTool}" />
                     <TextBlock Text="{Binding Settings.ExifToolDownloadStatus}"
                                IsVisible="{Binding !!Settings.ExifToolDownloadStatus}"
                                TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource StudioTextSecondary}" />
-                </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <Button Content="{Binding Settings.ExifToolManifestVersion, StringFormat='Télécharger ExifTool {0}'}"
-                            Classes="studioPrimary"
-                            Command="{Binding Settings.DownloadExifToolCommand}" />
-                    <Button Content="Parcourir…" Command="{Binding Settings.BrowseExifToolCommand}" />
-                    <Button Content="Préférences" Command="{Binding OpenExifToolSettingsCommand}" />
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="4">
+                        <Button Content="{DynamicResource Common.Download}" Classes="studioPrimary"
+                                Command="{Binding Settings.DownloadExifToolCommand}" />
+                        <Button Content="{DynamicResource Common.Browse}" Command="{Binding Settings.BrowseExifToolCommand}" />
+                        <Button Content="{DynamicResource Common.Preferences}" Command="{Binding OpenExifToolSettingsCommand}" />
+                    </WrapPanel>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- ── Row 1: Contextual Studio Toolbar ────────────────────────── -->
+        <!-- ── Row 1: Responsive Wrapping Studio Toolbar ───────────────── -->
         <Border Grid.Row="1" Classes="studioToolbar">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <ToggleButton Classes="panelToggle" Content="▤ Médias"
-                                  IsChecked="{Binding ShowMediaPool, Mode=TwoWay}"
-                                  ToolTip.Tip="Afficher/Masquer le Pool Médias (F7)" />
-                    <ToggleButton Classes="panelToggle" Content="◎ Carte"
-                                  IsChecked="{Binding ShowMapPanel, Mode=TwoWay}"
-                                  ToolTip.Tip="Afficher/Masquer la Carte interactive" />
-                    <ToggleButton Classes="panelToggle" Content="ⓘ Inspecteur"
-                                  IsChecked="{Binding ShowInspectorPanel, Mode=TwoWay}"
-                                  ToolTip.Tip="Afficher/Masquer l'Inspecteur (F9)" />
-                </StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+                    <ToggleButton Classes="panelToggle" Content="{DynamicResource Exif.Toggle.Media}"
+                                  IsChecked="{Binding ShowMediaPool, Mode=TwoWay}" />
+                    <ToggleButton Classes="panelToggle" Content="{DynamicResource Exif.Toggle.Map}"
+                                  IsChecked="{Binding ShowMapPanel, Mode=TwoWay}" />
+                    <ToggleButton Classes="panelToggle" Content="{DynamicResource Exif.Toggle.Inspector}"
+                                  IsChecked="{Binding ShowInspectorPanel, Mode=TwoWay}" />
+                    <Border Width="1" Height="18" Background="{DynamicResource StudioBorder}" Margin="2 0" />
+                    <Button Content="{DynamicResource Images.Btn.AddFolder}" Command="{Binding AddFolderCommand}" />
+                    <Button Content="{DynamicResource Exif.Btn.AddFiles}" Command="{Binding AddFilesCommand}" />
+                    <CheckBox Content="{DynamicResource Exif.Chk.Subfolders}" IsChecked="{Binding IncludeSubfolders, Mode=TwoWay}"
+                              VerticalAlignment="Center" />
+                    <Button Content="↻" Command="{Binding RefreshCommand}" />
+                    <Border Width="1" Height="18" Background="{DynamicResource StudioBorder}" Margin="2 0" />
+                    <Button Content="{DynamicResource Exif.Btn.CopyGps}" Command="{Binding CopyGpsCommand}" />
+                    <Button Content="{DynamicResource Exif.Btn.PasteGps}" Command="{Binding PasteGpsToSelectedCommand}" />
+                    <Button Content="{DynamicResource Exif.Btn.RemoveGps}" Command="{Binding RemoveGpsFromSelectedCommand}" />
+                    <Button Content="{DynamicResource Exif.Btn.Revert}" Command="{Binding RevertSelectedCommand}" />
+                </WrapPanel>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
-                            HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Button Content="+ Dossier" Command="{Binding AddFolderCommand}" />
-                    <Button Content="+ Fichiers" Command="{Binding AddFilesCommand}" />
-                    <CheckBox Content="Sous-dossiers" IsChecked="{Binding IncludeSubfolders, Mode=TwoWay}"
-                              VerticalAlignment="Center" Margin="2 0" />
-                    <Button Content="↻" ToolTip.Tip="Recharger les métadonnées depuis le disque" Command="{Binding RefreshCommand}" />
-                    <Separator Width="1" Height="18" Background="{DynamicResource StudioBorder}" Margin="2 0" />
-                    <Button Content="Copier GPS" ToolTip.Tip="Copier les coordonnées du fichier actif"
-                            Command="{Binding CopyGpsCommand}" />
-                    <Button Content="Coller GPS" ToolTip.Tip="Coller les coordonnées sur la sélection"
-                            Command="{Binding PasteGpsToSelectedCommand}" />
-                    <Button Content="Supprimer GPS" ToolTip.Tip="Marquer le GPS à supprimer sur la sélection"
-                            Command="{Binding RemoveGpsFromSelectedCommand}" />
-                    <Button Content="Annuler" ToolTip.Tip="Annuler les modifications sur la sélection"
-                            Command="{Binding RevertSelectedCommand}" />
-                </StackPanel>
-
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Border Classes="pillWarning" IsVisible="{Binding HasModifiedItems}" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding ModifiedCount, StringFormat='{}{0} non enregistré(s)'}"
-                                   FontSize="11" Foreground="{DynamicResource StudioWarningText}" />
-                    </Border>
-                    <Button Content="Tout annuler" IsVisible="{Binding HasModifiedItems}"
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+                    <Button Content="{DynamicResource Exif.Btn.DiscardAll}" IsVisible="{Binding HasModifiedItems}"
                             Command="{Binding DiscardAllChangesCommand}" />
                     <Button Content="{Binding SaveButtonText}" Classes="studioPrimary"
                             Command="{Binding SaveChangesCommand}" />
-                </StackPanel>
+                </WrapPanel>
             </Grid>
         </Border>
 
-        <!-- ── Row 2: 3-Pane Studio Workspace (Pool | Map | Inspector) ─── -->
-        <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+        <!-- ── Row 2: 3-Pane Responsive Studio Workspace ───────────────── -->
+        <Grid Grid.Row="2" x:Name="WorkspaceGrid">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" MinWidth="190" MaxWidth="420" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="240" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="350" MinWidth="300" MaxWidth="520" />
+            </Grid.ColumnDefinitions>
 
             <!-- LEFT PANE: Media Pool -->
-            <Border Grid.Column="0" Width="320" Classes="studioPanel"
+            <Border Grid.Column="0" Classes="studioPanel"
+                    HorizontalAlignment="Stretch"
                     BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 1 0"
                     IsVisible="{Binding ShowMediaPool}">
                 <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
                     <Border Grid.Row="0" Classes="studioPanelHeader">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="POOL MÉDIAS" Classes="panelTitle" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="{Binding TotalCount, StringFormat='{}{0} éléments'}"
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <TextBlock Text="{DynamicResource Exif.Panel.MediaPool}" Classes="panelTitle"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding TotalCount}"
                                        FontSize="11" Foreground="{DynamicResource StudioTextMuted}" />
                         </Grid>
                     </Border>
 
                     <!-- Search & Filter Pills -->
-                    <Border Grid.Row="1" Padding="10 8" Background="{DynamicResource StudioBgPanel}">
-                        <StackPanel Spacing="7">
+                    <Border Grid.Row="1" Padding="8" Background="{DynamicResource StudioBgPanel}">
+                        <StackPanel Spacing="6">
                             <TextBox Text="{Binding SearchQuery, Mode=TwoWay}"
-                                     PlaceholderText="Rechercher fichier, ville, boîtier…" />
+                                     PlaceholderText="{DynamicResource Exif.SearchPlaceholder}" />
                             <WrapPanel Orientation="Horizontal" ItemSpacing="4" LineSpacing="4">
                                 <Button Classes="tokenChip" Classes.studioPrimary="{Binding IsFilterAll}"
-                                        Content="{Binding TotalCount, StringFormat='Tous {0}'}"
+                                        Content="{Binding TotalCount, StringFormat='{}{0}'}"
+                                        ToolTip.Tip="{DynamicResource Exif.Select.All}"
                                         Command="{Binding SetFilterModeCommand}" CommandParameter="All" />
                                 <Button Classes="tokenChip" Classes.studioPrimary="{Binding IsFilterWithGps}"
                                         Content="{Binding GeotaggedCount, StringFormat='GPS {0}'}"
                                         Command="{Binding SetFilterModeCommand}" CommandParameter="With GPS" />
                                 <Button Classes="tokenChip" Classes.studioPrimary="{Binding IsFilterMissingGps}"
-                                        Content="{Binding MissingGpsCount, StringFormat='Sans GPS {0}'}"
+                                        Content="{Binding MissingGpsCount, StringFormat='−GPS {0}'}"
+                                        ToolTip.Tip="{DynamicResource Exif.Select.NoGps}"
                                         Command="{Binding SetFilterModeCommand}" CommandParameter="Missing GPS" />
                                 <Button Classes="tokenChip" Classes.studioPrimary="{Binding IsFilterModified}"
-                                        Content="{Binding ModifiedCount, StringFormat='Modifiés {0}'}"
+                                        Content="{Binding ModifiedCount, StringFormat='● {0}'}"
+                                        ToolTip.Tip="{DynamicResource Exif.Select.Modified}"
                                         Command="{Binding SetFilterModeCommand}" CommandParameter="Modified" />
                             </WrapPanel>
                         </StackPanel>
@@ -126,37 +122,34 @@
                     <!-- Compact selection micro-bar -->
                     <Border Grid.Row="2" Background="{DynamicResource StudioBgToolbar}"
                             BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 1 0 1"
-                            Padding="8 4">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <StackPanel Orientation="Horizontal" Spacing="2">
-                                <Button Classes="studioGhost" Content="Tout" Padding="6 2" FontSize="11" Command="{Binding SelectAllCommand}" />
-                                <Button Classes="studioGhost" Content="Sans GPS" Padding="6 2" FontSize="11" Command="{Binding SelectMissingGpsCommand}" />
-                                <Button Classes="studioGhost" Content="Modifiés" Padding="6 2" FontSize="11" Command="{Binding SelectModifiedCommand}" />
-                                <Button Classes="studioGhost" Content="Aucun" Padding="6 2" FontSize="11" Command="{Binding ClearSelectionCommand}" />
-                            </StackPanel>
-                            <Button Grid.Column="1" Classes="studioGhost" Content="Vider" Padding="6 2" FontSize="11"
-                                    Command="{Binding ClearAllCommand}" />
-                        </Grid>
+                            Padding="6 4">
+                        <WrapPanel Orientation="Horizontal" ItemSpacing="2" LineSpacing="2">
+                            <Button Classes="studioGhost" Content="{DynamicResource Exif.Select.All}" Padding="5 2" FontSize="10.5" Command="{Binding SelectAllCommand}" />
+                            <Button Classes="studioGhost" Content="{DynamicResource Exif.Select.NoGps}" Padding="5 2" FontSize="10.5" Command="{Binding SelectMissingGpsCommand}" />
+                            <Button Classes="studioGhost" Content="{DynamicResource Exif.Select.Modified}" Padding="5 2" FontSize="10.5" Command="{Binding SelectModifiedCommand}" />
+                            <Button Classes="studioGhost" Content="{DynamicResource Exif.Select.None}" Padding="5 2" FontSize="10.5" Command="{Binding ClearSelectionCommand}" />
+                            <Button Classes="studioGhost" Content="{DynamicResource Exif.Btn.ClearList}" Padding="5 2" FontSize="10.5" Command="{Binding ClearAllCommand}" />
+                        </WrapPanel>
                     </Border>
 
                     <!-- Media List -->
-                    <ListBox Grid.Row="3" Classes="studioList" Padding="6"
+                    <ListBox Grid.Row="3" Classes="studioList" Padding="4"
                              ItemsSource="{Binding FilteredItems}"
                              SelectedItem="{Binding ActiveItem, Mode=TwoWay}">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:MediaMetadataItemViewModel">
-                                <Grid ColumnDefinitions="Auto,42,*" ColumnSpacing="8" Margin="2 3">
+                                <Grid ColumnDefinitions="Auto,38,*" ColumnSpacing="6" Margin="2 3">
                                     <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                               VerticalAlignment="Center" />
 
-                                    <Border Grid.Column="1" Width="42" Height="42" CornerRadius="4"
+                                    <Border Grid.Column="1" Width="38" Height="38" CornerRadius="4"
                                             Background="{DynamicResource StudioBgElevated}" ClipToBounds="True">
                                         <Panel>
                                             <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"
                                                    IsVisible="{Binding Thumbnail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                            <TextBlock Text="▶" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            <TextBlock Text="▶" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                        IsVisible="{Binding IsVideo}" Foreground="{DynamicResource StudioAccentOrange}" />
-                                            <TextBlock Text="▤" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            <TextBlock Text="▤" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                        IsVisible="{Binding ShowPhotoPlaceholder}"
                                                        Foreground="{DynamicResource StudioTextMuted}" />
                                         </Panel>
@@ -165,38 +158,27 @@
                                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
                                             <TextBlock Grid.Column="0" Text="{Binding FileName}" FontWeight="SemiBold"
-                                                       FontSize="12" TextTrimming="CharacterEllipsis"
+                                                       FontSize="11.5" TextTrimming="CharacterEllipsis"
                                                        ToolTip.Tip="{Binding FilePath}" />
-                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                                <TextBlock Text="●" Foreground="{DynamicResource StudioAccentOrange}" FontSize="11"
-                                                           IsVisible="{Binding HasUnsavedChanges}"
-                                                           ToolTip.Tip="Modifications non enregistrées" />
-                                                <Border CornerRadius="3" Padding="4 1" Background="{DynamicResource StudioBgElevated}">
-                                                    <TextBlock Text="{Binding MediaBadge}" FontSize="9" FontWeight="Bold"
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                                <TextBlock Text="●" Foreground="{DynamicResource StudioAccentOrange}" FontSize="10"
+                                                           IsVisible="{Binding HasUnsavedChanges}" />
+                                                <Border CornerRadius="3" Padding="3 1" Background="{DynamicResource StudioBgElevated}">
+                                                    <TextBlock Text="{Binding MediaBadge}" FontSize="8.5" FontWeight="Bold"
                                                                Foreground="{DynamicResource StudioTextSecondary}" />
                                                 </Border>
                                             </StackPanel>
                                         </Grid>
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <TextBlock Text="{Binding DateTakenDisplay}" FontSize="10.5"
-                                                       Foreground="{DynamicResource StudioTextMuted}" />
-                                            <TextBlock Text="{Binding CameraSummary}" FontSize="10.5"
-                                                       Foreground="{DynamicResource StudioTextMuted}"
-                                                       TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Border Classes="pillSuccess" Padding="5 1" IsVisible="{Binding HasGps}">
-                                                <TextBlock Text="{Binding CoordinatesDisplay}" FontSize="10"
-                                                           Foreground="{DynamicResource StudioAccentSage}" />
-                                            </Border>
-                                            <TextBlock Text="Sans coordonnées GPS" FontSize="10"
-                                                       Foreground="{DynamicResource StudioTextMuted}"
-                                                       IsVisible="{Binding !HasGps}" />
-                                            <TextBlock Text="{Binding LocationSummary}" FontSize="10"
-                                                       Foreground="{DynamicResource StudioTextSecondary}"
+                                        <TextBlock Text="{Binding DateTakenDisplay}" FontSize="10"
+                                                   Foreground="{DynamicResource StudioTextMuted}" TextTrimming="CharacterEllipsis" />
+                                        <Border Classes="pillSuccess" Padding="4 1" HorizontalAlignment="Left" IsVisible="{Binding HasGps}">
+                                            <TextBlock Text="{Binding CoordinatesDisplay}" FontSize="9.5"
                                                        TextTrimming="CharacterEllipsis"
-                                                       IsVisible="{Binding !!LocationSummary}" />
-                                        </StackPanel>
+                                                       Foreground="{DynamicResource StudioAccentSage}" />
+                                        </Border>
+                                        <TextBlock Text="{DynamicResource Exif.NoGpsLabel}" FontSize="9.5"
+                                                   Foreground="{DynamicResource StudioTextMuted}"
+                                                   IsVisible="{Binding !HasGps}" />
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
@@ -208,40 +190,44 @@
                             BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 1 0 0"
                             Padding="10 6">
                         <TextBlock Text="{Binding TargetCountText}" FontSize="11" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"
                                    Foreground="{DynamicResource StudioTextSecondary}" />
                     </Border>
                 </Grid>
             </Border>
 
-            <GridSplitter Grid.Column="1" Classes="studioSplitter" Width="2" ResizeDirection="Columns"
+            <GridSplitter Grid.Column="1" Classes="studioSplitter" Width="3" ResizeDirection="Columns"
+                          ResizeBehavior="PreviousAndNext"
                           IsVisible="{Binding ShowMediaPool}" />
 
-            <!-- CENTER PANE: Tall Breathing Interactive Map -->
+            <!-- CENTER PANE: Tall Breathing Interactive Map with Clean Controls -->
             <Grid Grid.Column="2" RowDefinitions="Auto,*" IsVisible="{Binding ShowMapPanel}"
+                  HorizontalAlignment="Stretch"
                   Background="{DynamicResource StudioBgCanvas}">
-                <Border Grid.Row="0" Classes="studioPanelHeader">
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <TextBlock Text="CARTE INTERACTIVE" Classes="panelTitle" VerticalAlignment="Center" Margin="0 0 8 0" />
-                            <Button Content="+" Width="26" Height="24" Padding="0" ToolTip.Tip="Zoom avant" Click="OnZoomInClick" />
-                            <Button Content="−" Width="26" Height="24" Padding="0" ToolTip.Tip="Zoom arrière" Click="OnZoomOutClick" />
-                            <Button Content="Ajuster" Padding="8 2" FontSize="11" Command="{Binding FitMapToAllCommand}" />
-                            <Button Content="Centrer" Padding="8 2" FontSize="11" Command="{Binding CenterOnActiveCommand}" />
-                            <CheckBox Content="★ Favoris" FontSize="11" Margin="6 0 0 0"
-                                      IsChecked="{Binding ShowFavoritesOnMap, Mode=TwoWay}" />
-                            <CheckBox Content="〰 Trace" FontSize="11" Margin="4 0 0 0"
-                                      IsChecked="{Binding ShowTrackOnMap, Mode=TwoWay}" />
-                        </StackPanel>
+                <Border Grid.Row="0" Classes="studioPanelHeader" Padding="10 6">
+                    <StackPanel Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="4" LineSpacing="4" VerticalAlignment="Center">
+                                <TextBlock Text="{DynamicResource Exif.Panel.Map}" Classes="panelTitle" VerticalAlignment="Center" Margin="0 0 6 0" />
+                                <Button Content="+" Width="26" Height="24" Padding="0" Click="OnZoomInClick" />
+                                <Button Content="−" Width="26" Height="24" Padding="0" Click="OnZoomOutClick" />
+                                <Button Content="{DynamicResource Exif.Map.Fit}" Padding="7 2" FontSize="11" Command="{Binding FitMapToAllCommand}" />
+                                <Button Content="{DynamicResource Exif.Map.Center}" Padding="7 2" FontSize="11" Command="{Binding CenterOnActiveCommand}" />
+                                <CheckBox Content="{DynamicResource Exif.Map.Favorites}" FontSize="11"
+                                          IsChecked="{Binding ShowFavoritesOnMap, Mode=TwoWay}" />
+                                <CheckBox Content="{DynamicResource Exif.Map.Track}" FontSize="11"
+                                          IsChecked="{Binding ShowTrackOnMap, Mode=TwoWay}" />
+                            </WrapPanel>
 
-                        <TextBlock Grid.Column="1" Text="{Binding TargetMarkerDisplay}"
-                                   Classes="mono" FontSize="11" Foreground="{DynamicResource StudioTextSecondary}"
-                                   VerticalAlignment="Center" HorizontalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis" />
+                            <Button Grid.Column="1" Content="{DynamicResource Exif.Map.Assign}" Classes="studioPrimary"
+                                    Padding="9 3" FontSize="11" VerticalAlignment="Center"
+                                    Command="{Binding AssignMapPositionToSelectedCommand}" />
+                        </Grid>
 
-                        <Button Grid.Column="2" Content="◎ Assigner le marqueur" Classes="studioPrimary"
-                                Padding="10 3" FontSize="11.5"
-                                Command="{Binding AssignMapPositionToSelectedCommand}" />
-                    </Grid>
+                        <TextBlock Text="{Binding TargetMarkerDisplay}" Classes="mono" FontSize="10.5"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource StudioTextSecondary}" />
+                    </StackPanel>
                 </Border>
 
                 <controls:GpsMapControl Grid.Row="1" x:Name="MapControl"
@@ -257,16 +243,18 @@
                                         ShowTrack="{Binding ShowTrackOnMap}" />
             </Grid>
 
-            <GridSplitter Grid.Column="3" Classes="studioSplitter" Width="2" ResizeDirection="Columns"
+            <GridSplitter Grid.Column="3" Classes="studioSplitter" Width="3" ResizeDirection="Columns"
+                          ResizeBehavior="PreviousAndNext"
                           IsVisible="{Binding ShowInspectorPanel}" />
 
             <!-- RIGHT PANE: Unified Studio Metadata Inspector -->
-            <Border Grid.Column="4" Width="350" Classes="studioPanel"
+            <Border Grid.Column="4" Classes="studioPanel"
+                    HorizontalAlignment="Stretch"
                     BorderBrush="{DynamicResource StudioBorder}" BorderThickness="1 0 0 0"
                     IsVisible="{Binding ShowInspectorPanel}">
                 <Grid RowDefinitions="Auto,Auto,*,Auto">
                     <Border Grid.Row="0" Classes="studioPanelHeader">
-                        <TextBlock Text="INSPECTEUR MÉTADONNÉES" Classes="panelTitle" />
+                        <TextBlock Text="{DynamicResource Exif.Panel.Inspector}" Classes="panelTitle" TextTrimming="CharacterEllipsis" />
                     </Border>
 
                     <!-- Segmented Inspector Tabs -->
@@ -274,15 +262,15 @@
                             BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 0 1">
                         <UniformGrid Rows="1">
                             <Button Classes="inspectorTab" Classes.active="{Binding IsGpsTab}"
-                                    Content="GPS" Command="{Binding SelectInspectorTabCommand}" CommandParameter="0" />
+                                    Content="{DynamicResource Exif.Tab.Gps}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="0" />
                             <Button Classes="inspectorTab" Classes.active="{Binding IsFavoritesTab}"
-                                    Content="Favoris" Command="{Binding SelectInspectorTabCommand}" CommandParameter="1" />
+                                    Content="{DynamicResource Exif.Tab.Favorites}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="1" />
                             <Button Classes="inspectorTab" Classes.active="{Binding IsTrackTab}"
-                                    Content="Trace" Command="{Binding SelectInspectorTabCommand}" CommandParameter="2" />
+                                    Content="{DynamicResource Exif.Tab.Track}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="2" />
                             <Button Classes="inspectorTab" Classes.active="{Binding IsTagsTab}"
-                                    Content="EXIF" Command="{Binding SelectInspectorTabCommand}" CommandParameter="3" />
+                                    Content="{DynamicResource Exif.Tab.Tags}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="3" />
                             <Button Classes="inspectorTab" Classes.active="{Binding IsPreviewTab}"
-                                    Content="Aperçu" Command="{Binding SelectInspectorTabCommand}" CommandParameter="4" />
+                                    Content="{DynamicResource Exif.Tab.Preview}" Command="{Binding SelectInspectorTabCommand}" CommandParameter="4" />
                         </UniformGrid>
                     </Border>
 
@@ -290,80 +278,75 @@
                     <Panel Grid.Row="2">
 
                         <!-- Tab 0: GPS & Location -->
-                        <ScrollViewer IsVisible="{Binding IsGpsTab}" Padding="12">
-                            <StackPanel Spacing="10">
+                        <ScrollViewer IsVisible="{Binding IsGpsTab}" HorizontalScrollBarVisibility="Disabled" Padding="10">
+                            <StackPanel Spacing="9">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                    <TextBox Grid.Column="0" Text="{Binding QuickCoordinateInput, Mode=TwoWay}"
-                                             PlaceholderText="Coller 48.8584, 2.2945 · DMS · lien Maps…" />
-                                    <Button Grid.Column="1" Content="Localiser" Command="{Binding ParseQuickCoordinatesCommand}" />
+                                    <TextBox Grid.Column="0" MinWidth="0" Text="{Binding QuickCoordinateInput, Mode=TwoWay}"
+                                             PlaceholderText="{DynamicResource Exif.QuickCoordPlaceholder}" />
+                                    <Button Grid.Column="1" Content="{DynamicResource Exif.Btn.Locate}" Command="{Binding ParseQuickCoordinatesCommand}" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
                                     <StackPanel Grid.Row="0" Grid.Column="0">
-                                        <TextBlock Text="Latitude" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Exif.Label.Lat}" Classes="fieldLabel" />
                                         <TextBox Text="{Binding EditLatitudeText, Mode=TwoWay}" PlaceholderText="48.858370" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="0" Grid.Column="1">
-                                        <TextBlock Text="Longitude" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Exif.Label.Lon}" Classes="fieldLabel" />
                                         <TextBox Text="{Binding EditLongitudeText, Mode=TwoWay}" PlaceholderText="2.294481" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Grid.Column="0">
-                                        <TextBlock Text="Altitude (m)" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Exif.Label.Alt}" Classes="fieldLabel" />
                                         <TextBox Text="{Binding EditAltitudeText, Mode=TwoWay}" PlaceholderText="35" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Grid.Column="1">
-                                        <TextBlock Text="Direction (°)" Classes="fieldLabel" />
-                                        <TextBox Text="{Binding EditDirectionText, Mode=TwoWay}" PlaceholderText="0–360" />
+                                        <TextBlock Text="{DynamicResource Exif.Label.Dir}" Classes="fieldLabel" />
+                                        <TextBox Text="{Binding EditDirectionText, Mode=TwoWay}" PlaceholderText="0-360" />
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="{Binding EditDmsPreview}" Classes="mono" FontSize="11"
+                                <TextBlock Text="{Binding EditDmsPreview}" Classes="mono" FontSize="10.5" TextWrapping="Wrap"
                                            Foreground="{DynamicResource StudioTextMuted}"
                                            IsVisible="{Binding !!EditDmsPreview}" />
 
                                 <Separator Background="{DynamicResource StudioBorder}" />
 
-                                <TextBlock Text="LOCALISATION (IPTC / XMP)" Classes="panelTitle" />
+                                <TextBlock Text="{DynamicResource Exif.Section.Location}" Classes="panelTitle" />
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Lieu / Quartier" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Exif.Label.Sublocation}" Classes="fieldLabel" />
                                         <TextBox Text="{Binding EditSublocation, Mode=TwoWay}" PlaceholderText="Champ de Mars" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Ville" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Exif.Label.City}" Classes="fieldLabel" />
                                         <TextBox Text="{Binding EditCity, Mode=TwoWay}" PlaceholderText="Paris" />
                                     </StackPanel>
                                 </Grid>
-                                <Grid ColumnDefinitions="*,*,0.65*" ColumnSpacing="8">
+                                <Grid ColumnDefinitions="*,*,0.65*" ColumnSpacing="6">
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Région" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Exif.Label.State}" Classes="fieldLabel" />
                                         <TextBox Text="{Binding EditState, Mode=TwoWay}" PlaceholderText="Île-de-France" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Pays" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Exif.Label.Country}" Classes="fieldLabel" />
                                         <TextBox Text="{Binding EditCountry, Mode=TwoWay}" PlaceholderText="France" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="Code" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Exif.Label.Code}" Classes="fieldLabel" />
                                         <TextBox Text="{Binding EditCountryCode, Mode=TwoWay}" PlaceholderText="FRA" />
                                     </StackPanel>
                                 </Grid>
 
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0 4 0 0">
-                                    <Button Grid.Column="0" Content="Appliquer GPS + Lieu" Classes="studioPrimary"
-                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6" Margin="0 4 0 0">
+                                    <Button Content="{DynamicResource Exif.Btn.ApplyGpsLoc}" Classes="studioPrimary"
                                             Command="{Binding ApplyGpsAndLocationToSelectedCommand}" />
-                                    <Button Grid.Column="1" Content="GPS seul"
+                                    <Button Content="{DynamicResource Exif.Btn.ApplyGps}"
                                             Command="{Binding ApplyGpsToSelectedCommand}" />
-                                </Grid>
-                                <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-                                    <Button Grid.Column="0" Content="Lieu seul" HorizontalAlignment="Stretch"
-                                            HorizontalContentAlignment="Center"
+                                    <Button Content="{DynamicResource Exif.Btn.ApplyLoc}"
                                             Command="{Binding ApplyLocationToSelectedCommand}" />
-                                    <Button Grid.Column="1" Content="★ Ajouter aux favoris" HorizontalAlignment="Stretch"
-                                            HorizontalContentAlignment="Center"
+                                    <Button Content="{DynamicResource Exif.Btn.SaveFav}"
                                             Command="{Binding SaveCurrentPositionAsFavoriteCommand}" />
-                                </Grid>
+                                </WrapPanel>
                             </StackPanel>
                         </ScrollViewer>
 
@@ -373,26 +356,26 @@
                                 <StackPanel Spacing="6">
                                     <Grid ColumnDefinitions="*,0.8*" ColumnSpacing="6">
                                         <TextBox Grid.Column="0" Text="{Binding NewFavoriteName, Mode=TwoWay}"
-                                                 PlaceholderText="Nom (ex. Maison, Montmartre…)" />
+                                                 PlaceholderText="{DynamicResource Exif.Fav.NamePlaceholder}" />
                                         <TextBox Grid.Column="1" Text="{Binding NewFavoriteCategory, Mode=TwoWay}"
-                                                 PlaceholderText="Catégorie" />
+                                                 PlaceholderText="{DynamicResource Exif.Fav.CatPlaceholder}" />
                                     </Grid>
-                                    <Button Content="★ Enregistrer la position actuelle" Classes="studioPrimary"
+                                    <Button Content="{DynamicResource Exif.Fav.SaveCurrent}" Classes="studioPrimary"
                                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                             Command="{Binding SaveCurrentPositionAsFavoriteCommand}" />
-                                    <CheckBox Content="Appliquer aussi Ville/Pays du favori" FontSize="11"
+                                    <CheckBox Content="{DynamicResource Exif.Fav.ApplyMeta}" FontSize="11"
                                               IsChecked="{Binding ApplyFavoriteLocationMetadata, Mode=TwoWay}" />
                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-                                        <Button Grid.Column="0" Content="Importer JSON…" HorizontalAlignment="Stretch"
+                                        <Button Grid.Column="0" Content="{DynamicResource Exif.Fav.Import}" HorizontalAlignment="Stretch"
                                                 Command="{Binding ImportFavoritesCommand}" />
-                                        <Button Grid.Column="1" Content="Exporter JSON…" HorizontalAlignment="Stretch"
+                                        <Button Grid.Column="1" Content="{DynamicResource Exif.Fav.Export}" HorizontalAlignment="Stretch"
                                                 Command="{Binding ExportFavoritesCommand}" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
 
                             <TextBox Grid.Row="1" Text="{Binding FavoriteSearchQuery, Mode=TwoWay}"
-                                     PlaceholderText="Filtrer les lieux favoris…" />
+                                     PlaceholderText="{DynamicResource Exif.Fav.SearchPlaceholder}" />
 
                             <ListBox Grid.Row="2" Classes="studioList"
                                      ItemsSource="{Binding FilteredFavorites}"
@@ -401,26 +384,23 @@
                                     <DataTemplate x:DataType="models:FavoriteGpsLocation">
                                         <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4" Margin="2 3">
                                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="1">
-                                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                                <StackPanel Orientation="Horizontal" Spacing="4">
                                                     <TextBlock Text="★" Foreground="#EAB308" />
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" />
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="11.5" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding CoordinatesDisplay}" FontSize="10.5"
+                                                <TextBlock Text="{Binding CoordinatesDisplay}" FontSize="10" TextTrimming="CharacterEllipsis"
                                                            Foreground="{DynamicResource StudioTextMuted}" />
-                                                <TextBlock Text="{Binding LocationSummary}" FontSize="10"
-                                                           Foreground="{DynamicResource StudioTextSecondary}"
-                                                           IsVisible="{Binding !!LocationSummary}" />
                                             </StackPanel>
-                                            <Button Grid.Column="1" Content="Appliquer" Classes="studioPrimary"
-                                                    Padding="8 3" FontSize="11" VerticalAlignment="Center"
+                                            <Button Grid.Column="1" Content="{DynamicResource Exif.Btn.Apply}" Classes="studioPrimary"
+                                                    Padding="7 3" FontSize="10.5" VerticalAlignment="Center"
                                                     Command="{Binding $parent[UserControl].((vm:ExifGpsEditorViewModel)DataContext).ApplyFavoriteToSelectedCommand}"
                                                     CommandParameter="{Binding}" />
-                                            <Button Grid.Column="2" Content="◎" Width="26" Height="26" Padding="0"
-                                                    ToolTip.Tip="Afficher sur la carte" VerticalAlignment="Center"
+                                            <Button Grid.Column="2" Content="◎" Width="24" Height="24" Padding="0"
+                                                    VerticalAlignment="Center"
                                                     Command="{Binding $parent[UserControl].((vm:ExifGpsEditorViewModel)DataContext).ShowFavoriteOnMapCommand}"
                                                     CommandParameter="{Binding}" />
-                                            <Button Grid.Column="3" Content="×" Width="26" Height="26" Padding="0"
-                                                    ToolTip.Tip="Supprimer le favori" VerticalAlignment="Center"
+                                            <Button Grid.Column="3" Content="×" Width="24" Height="24" Padding="0"
+                                                    VerticalAlignment="Center"
                                                     Command="{Binding $parent[UserControl].((vm:ExifGpsEditorViewModel)DataContext).DeleteFavoriteCommand}"
                                                     CommandParameter="{Binding}" />
                                         </Grid>
@@ -430,13 +410,13 @@
                         </Grid>
 
                         <!-- Tab 2: Track Sync -->
-                        <ScrollViewer IsVisible="{Binding IsTrackTab}" Padding="12">
-                            <StackPanel Spacing="10">
+                        <ScrollViewer IsVisible="{Binding IsTrackTab}" Padding="10">
+                            <StackPanel Spacing="9">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                    <Button Grid.Column="0" Content="Charger GPX / KML / NMEA…" Classes="studioPrimary"
+                                    <Button Grid.Column="0" Content="{DynamicResource Exif.Track.Load}" Classes="studioPrimary"
                                             HorizontalAlignment="Stretch"
                                             Command="{Binding LoadTrackFilesCommand}" />
-                                    <Button Grid.Column="1" Content="Effacer"
+                                    <Button Grid.Column="1" Content="{DynamicResource Exif.Track.Clear}"
                                             IsEnabled="{Binding HasLoadedTracks}"
                                             Command="{Binding ClearTracksCommand}" />
                                 </Grid>
@@ -446,12 +426,12 @@
 
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Fuseau boîtier (UTC ±h)" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Exif.Track.Tz}" Classes="fieldLabel" />
                                         <NumericUpDown Minimum="-12" Maximum="14" Increment="0.5" FormatString="+0.##;-0.##;0"
                                                        Value="{Binding SyncTimeZoneOffsetHours, Mode=TwoWay}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Décalage horloge (s)" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Exif.Track.ClockOffset}" Classes="fieldLabel" />
                                         <NumericUpDown Minimum="-86400" Maximum="86400" Increment="1"
                                                        Value="{Binding SyncCameraClockOffsetSeconds, Mode=TwoWay}" />
                                     </StackPanel>
@@ -459,13 +439,13 @@
 
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Écart max (min)" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Exif.Track.MaxGap}" Classes="fieldLabel" />
                                         <NumericUpDown Minimum="1" Maximum="1440" Increment="5"
                                                        IsEnabled="{Binding !SyncIgnoreMaxTimeGap}"
                                                        Value="{Binding SyncMaxTimeGapMinutes, Mode=TwoWay}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Interpolation" Classes="fieldLabel" />
+                                        <TextBlock Text="{DynamicResource Exif.Track.Interp}" Classes="fieldLabel" />
                                         <ComboBox HorizontalAlignment="Stretch"
                                                   ItemsSource="{Binding SyncInterpolationModes}"
                                                   SelectedItem="{Binding SelectedSyncInterpolationMode, Mode=TwoWay}" />
@@ -473,20 +453,20 @@
                                 </Grid>
 
                                 <StackPanel Spacing="4">
-                                    <CheckBox Content="Utiliser le fuseau EXIF si présent" FontSize="11.5"
+                                    <CheckBox Content="{DynamicResource Exif.Track.UseExifOffset}" FontSize="11"
                                               IsChecked="{Binding SyncUsePhotoOffsetWhenAvailable, Mode=TwoWay}" />
-                                    <CheckBox Content="Ignorer l'écart temporel maximum" FontSize="11.5"
+                                    <CheckBox Content="{DynamicResource Exif.Track.IgnoreGap}" FontSize="11"
                                               IsChecked="{Binding SyncIgnoreMaxTimeGap, Mode=TwoWay}" />
-                                    <CheckBox Content="Uniquement les fichiers sans GPS" FontSize="11.5"
+                                    <CheckBox Content="{DynamicResource Exif.Track.OnlyNoGps}" FontSize="11"
                                               IsChecked="{Binding SyncOnlyFilesWithoutGps, Mode=TwoWay}" />
-                                    <CheckBox Content="Uniquement les fichiers sélectionnés" FontSize="11.5"
+                                    <CheckBox Content="{DynamicResource Exif.Track.OnlySelected}" FontSize="11"
                                               IsChecked="{Binding SyncSelectedFilesOnly, Mode=TwoWay}" />
                                 </StackPanel>
 
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-                                    <Button Grid.Column="0" Content="Prévisualiser" HorizontalAlignment="Stretch"
+                                    <Button Grid.Column="0" Content="{DynamicResource Exif.Track.PreviewBtn}" HorizontalAlignment="Stretch"
                                             Command="{Binding PreviewTrackSyncCommand}" />
-                                    <Button Grid.Column="1" Content="Appliquer la synchro" Classes="studioPrimary"
+                                    <Button Grid.Column="1" Content="{DynamicResource Exif.Track.ApplyBtn}" Classes="studioPrimary"
                                             HorizontalAlignment="Stretch"
                                             Command="{Binding ApplyTrackSyncCommand}" />
                                 </Grid>
@@ -513,13 +493,13 @@
                         </ScrollViewer>
 
                         <!-- Tab 3: EXIF & Tags -->
-                        <ScrollViewer IsVisible="{Binding IsTagsTab}" Padding="12">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="DATE &amp; DÉCALAGE HORAIRE" Classes="panelTitle" />
+                        <ScrollViewer IsVisible="{Binding IsTagsTab}" Padding="10">
+                            <StackPanel Spacing="9">
+                                <TextBlock Text="{DynamicResource Exif.Tags.DateSection}" Classes="panelTitle" />
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                                     <TextBox Grid.Column="0" Text="{Binding EditDateTakenText, Mode=TwoWay}"
                                              PlaceholderText="YYYY-MM-DD HH:mm:ss" />
-                                    <Button Grid.Column="1" Content="Appliquer" Command="{Binding ApplyDateTakenToSelectedCommand}" />
+                                    <Button Grid.Column="1" Content="{DynamicResource Exif.Btn.Apply}" Command="{Binding ApplyDateTakenToSelectedCommand}" />
                                 </Grid>
                                 <Grid ColumnDefinitions="*,*,*,Auto" ColumnSpacing="4">
                                     <NumericUpDown Grid.Column="0" Minimum="-999" Maximum="999" FormatString="0'h'"
@@ -528,46 +508,45 @@
                                                    Value="{Binding TimeShiftMinutes, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Column="2" Minimum="-59" Maximum="59" FormatString="0's'"
                                                    Value="{Binding TimeShiftSeconds, Mode=TwoWay}" />
-                                    <Button Grid.Column="3" Content="Décaler" Command="{Binding ApplyTimeShiftToSelectedCommand}" />
+                                    <Button Grid.Column="3" Content="{DynamicResource Exif.Tags.ShiftBtn}" Command="{Binding ApplyTimeShiftToSelectedCommand}" />
                                 </Grid>
 
                                 <Separator Background="{DynamicResource StudioBorder}" />
 
-                                <TextBlock Text="MÉTADONNÉES DESCRIPTIVES" Classes="panelTitle" />
-                                <TextBox Text="{Binding EditTitle, Mode=TwoWay}" PlaceholderText="Titre" />
-                                <TextBox Text="{Binding EditDescription, Mode=TwoWay}" PlaceholderText="Description / Légende" />
+                                <TextBlock Text="{DynamicResource Exif.Tags.DescSection}" Classes="panelTitle" />
+                                <TextBox Text="{Binding EditTitle, Mode=TwoWay}" PlaceholderText="{DynamicResource Exif.Tags.TitlePlaceholder}" />
+                                <TextBox Text="{Binding EditDescription, Mode=TwoWay}" PlaceholderText="{DynamicResource Exif.Tags.DescPlaceholder}" />
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-                                    <TextBox Grid.Column="0" Text="{Binding EditArtist, Mode=TwoWay}" PlaceholderText="Auteur / Artiste" />
-                                    <TextBox Grid.Column="1" Text="{Binding EditCopyright, Mode=TwoWay}" PlaceholderText="Copyright" />
+                                    <TextBox Grid.Column="0" Text="{Binding EditArtist, Mode=TwoWay}" PlaceholderText="{DynamicResource Exif.Tags.ArtistPlaceholder}" />
+                                    <TextBox Grid.Column="1" Text="{Binding EditCopyright, Mode=TwoWay}" PlaceholderText="{DynamicResource Exif.Tags.CopyPlaceholder}" />
                                 </Grid>
-                                <Grid ColumnDefinitions="*,85" ColumnSpacing="6">
-                                    <TextBox Grid.Column="0" Text="{Binding EditKeywords, Mode=TwoWay}" PlaceholderText="Mots-clés (séparés par ,)" />
-                                    <NumericUpDown Grid.Column="1" Minimum="0" Maximum="5" Value="{Binding EditRating, Mode=TwoWay}"
-                                                   ToolTip.Tip="Note (0–5 étoiles)" />
+                                <Grid ColumnDefinitions="*,80" ColumnSpacing="6">
+                                    <TextBox Grid.Column="0" Text="{Binding EditKeywords, Mode=TwoWay}" PlaceholderText="{DynamicResource Exif.Tags.KeywordsPlaceholder}" />
+                                    <NumericUpDown Grid.Column="1" Minimum="0" Maximum="5" Value="{Binding EditRating, Mode=TwoWay}" />
                                 </Grid>
-                                <Button Content="Appliquer métadonnées EXIF / XMP" Classes="studioPrimary"
+                                <Button Content="{DynamicResource Exif.Tags.ApplyMeta}" Classes="studioPrimary"
                                         HorizontalAlignment="Stretch"
                                         Command="{Binding ApplyDescriptiveToSelectedCommand}" />
 
                                 <Separator Background="{DynamicResource StudioBorder}" />
 
-                                <TextBlock Text="TAG EXIFTOOL PERSONNALISÉ" Classes="panelTitle" />
+                                <TextBlock Text="{DynamicResource Exif.Tags.CustomSection}" Classes="panelTitle" />
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
                                     <TextBox Grid.Column="0" Text="{Binding CustomTagName, Mode=TwoWay}" PlaceholderText="EXIF:UserComment" />
-                                    <TextBox Grid.Column="1" Text="{Binding CustomTagValue, Mode=TwoWay}" PlaceholderText="Valeur (vide = effacer)" />
+                                    <TextBox Grid.Column="1" Text="{Binding CustomTagValue, Mode=TwoWay}" PlaceholderText="{DynamicResource Exif.Tags.CustomValuePlaceholder}" />
                                 </Grid>
-                                <Button Content="Préparer le tag" HorizontalAlignment="Stretch"
+                                <Button Content="{DynamicResource Exif.Tags.StageTag}" HorizontalAlignment="Stretch"
                                         Command="{Binding AddCustomTagToSelectedCommand}" />
 
                                 <Separator Background="{DynamicResource StudioBorder}" />
 
-                                <TextBlock Text="TOUS LES TAGS DU FICHIER ACTIF" Classes="panelTitle" />
-                                <TextBox Text="{Binding TagSearchQuery, Mode=TwoWay}" PlaceholderText="Filtrer (GPS, Date, Model, QuickTime…)" />
+                                <TextBlock Text="{DynamicResource Exif.Tags.AllSection}" Classes="panelTitle" />
+                                <TextBox Text="{Binding TagSearchQuery, Mode=TwoWay}" PlaceholderText="{DynamicResource Exif.Tags.FilterPlaceholder}" />
                                 <ListBox MaxHeight="180" Classes="studioList"
                                          ItemsSource="{Binding FilteredActiveTags}">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate x:DataType="models:ExifTagEntry">
-                                            <Grid ColumnDefinitions="70,115,*" ColumnSpacing="4">
+                                            <Grid ColumnDefinitions="62,100,*" ColumnSpacing="4">
                                                 <TextBlock Grid.Column="0" Text="{Binding Group}" FontSize="10"
                                                            Foreground="{DynamicResource StudioTextMuted}" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="10.5" FontWeight="SemiBold"
@@ -583,60 +562,60 @@
                         </ScrollViewer>
 
                         <!-- Tab 4: Preview & Technical Summary -->
-                        <ScrollViewer IsVisible="{Binding IsPreviewTab}" Padding="12">
+                        <ScrollViewer IsVisible="{Binding IsPreviewTab}" Padding="10">
                             <StackPanel Spacing="10" IsVisible="{Binding HasActiveItem}">
-                                <Border Height="210" CornerRadius="6" Background="{DynamicResource StudioBgCanvas}" ClipToBounds="True">
+                                <Border Height="195" CornerRadius="6" Background="{DynamicResource StudioBgCanvas}" ClipToBounds="True">
                                     <Panel>
                                         <Image Source="{Binding ActivePreviewBitmap}" Stretch="Uniform"
                                                IsVisible="{Binding ActivePreviewBitmap, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="4"
                                                     IsVisible="{Binding ActivePreviewBitmap, Converter={x:Static ObjectConverters.IsNull}}">
-                                            <TextBlock Text="▶" FontSize="32" HorizontalAlignment="Center"
+                                            <TextBlock Text="▶" FontSize="30" HorizontalAlignment="Center"
                                                        Foreground="{DynamicResource StudioAccentOrange}" />
                                             <TextBlock Text="{Binding ActiveItem.MediaBadge}" FontWeight="Bold" HorizontalAlignment="Center" />
                                         </StackPanel>
                                     </Panel>
                                 </Border>
                                 <Border Classes="studioSection" Padding="10">
-                                    <StackPanel Spacing="5">
-                                        <TextBlock Text="{Binding ActiveItem.FileName}" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding ActiveItem.DateTakenDisplay, StringFormat='Date : {0}'}" FontSize="11.5" />
-                                        <TextBlock Text="{Binding ActiveItem.CoordinatesDisplay, StringFormat='GPS : {0}'}" FontSize="11.5" />
-                                        <TextBlock Text="{Binding ActiveItem.AltitudeDisplay, StringFormat='Altitude : {0}'}" FontSize="11.5" />
-                                        <TextBlock Text="{Binding ActiveItem.LocationSummary, StringFormat='Lieu : {0}'}" FontSize="11.5"
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{Binding ActiveItem.FileName}" FontWeight="Bold" FontSize="12.5" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding ActiveItem.DateTakenDisplay}" FontSize="11.5" />
+                                        <TextBlock Text="{Binding ActiveItem.CoordinatesDisplay}" FontSize="11.5" />
+                                        <TextBlock Text="{Binding ActiveItem.AltitudeDisplay}" FontSize="11.5" />
+                                        <TextBlock Text="{Binding ActiveItem.LocationSummary}" FontSize="11.5" TextWrapping="Wrap"
                                                    IsVisible="{Binding !!ActiveItem.LocationSummary}" />
-                                        <TextBlock Text="{Binding ActiveItem.CameraSummary, StringFormat='Boîtier : {0}'}" FontSize="11.5"
+                                        <TextBlock Text="{Binding ActiveItem.CameraSummary}" FontSize="11.5" TextWrapping="Wrap"
                                                    IsVisible="{Binding !!ActiveItem.CameraSummary}" />
-                                        <TextBlock Text="{Binding ActiveItem.LensModel, StringFormat='Objectif : {0}'}" FontSize="11.5"
+                                        <TextBlock Text="{Binding ActiveItem.LensModel}" FontSize="11.5" TextWrapping="Wrap"
                                                    IsVisible="{Binding !!ActiveItem.LensModel}" />
-                                        <TextBlock Text="{Binding ActiveItem.ExposureSummary, StringFormat='Exposition : {0}'}" FontSize="11.5"
+                                        <TextBlock Text="{Binding ActiveItem.ExposureSummary}" FontSize="11.5"
                                                    IsVisible="{Binding !!ActiveItem.ExposureSummary}" />
-                                        <TextBlock Text="{Binding ActiveItem.Dimensions, StringFormat='Dimensions : {0}'}" FontSize="11.5"
+                                        <TextBlock Text="{Binding ActiveItem.Dimensions}" FontSize="11.5"
                                                    IsVisible="{Binding !!ActiveItem.Dimensions}" />
-                                        <TextBlock Text="{Binding ActiveItem.FileSizeDisplay, StringFormat='Taille : {0}'}" FontSize="11.5" />
+                                        <TextBlock Text="{Binding ActiveItem.FileSizeDisplay}" FontSize="11.5" />
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
                         </ScrollViewer>
                     </Panel>
 
-                    <!-- Docked Active Item Mini-Card at bottom of Inspector -->
+                    <!-- Docked Active Item Mini-Card -->
                     <Border Grid.Row="3" Background="{DynamicResource StudioBgCard}"
                             BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 1 0 0"
-                            Padding="10 8" IsVisible="{Binding HasActiveItem}">
-                        <Grid ColumnDefinitions="38,*" ColumnSpacing="10">
-                            <Border Grid.Column="0" Width="38" Height="38" CornerRadius="4"
+                            Padding="10 7" IsVisible="{Binding HasActiveItem}">
+                        <Grid ColumnDefinitions="36,*" ColumnSpacing="8">
+                            <Border Grid.Column="0" Width="36" Height="36" CornerRadius="4"
                                     Background="{DynamicResource StudioBgElevated}" ClipToBounds="True">
                                 <Image Source="{Binding ActivePreviewBitmap}" Stretch="UniformToFill" />
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
                                 <TextBlock Text="{Binding ActiveItem.FileName}" FontWeight="SemiBold" FontSize="11.5"
                                            TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding ActiveItem.ExposureSummary}" FontSize="10.5"
+                                <TextBlock Text="{Binding ActiveItem.ExposureSummary}" FontSize="10"
                                            Foreground="{DynamicResource StudioTextMuted}"
                                            IsVisible="{Binding !!ActiveItem.ExposureSummary}"
                                            TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding ActiveItem.CameraSummary}" FontSize="10.5"
+                                <TextBlock Text="{Binding ActiveItem.CameraSummary}" FontSize="10"
                                            Foreground="{DynamicResource StudioTextMuted}"
                                            IsVisible="{Binding !ActiveItem.ExposureSummary}"
                                            TextTrimming="CharacterEllipsis" />
@@ -647,7 +626,7 @@
             </Border>
         </Grid>
 
-        <!-- ── Row 3: Compact Status & Save Progress Strip ─────────────── -->
+        <!-- ── Row 3: Status Strip ─────────────────────────────────────── -->
         <Border Grid.Row="3" Background="{DynamicResource StudioBgToolbar}"
                 BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 1 0 0"
                 Padding="12 4">
@@ -655,7 +634,7 @@
                 <TextBlock Grid.Column="0" Text="{Binding StatusMessage}"
                            FontSize="11" Foreground="{DynamicResource StudioTextSecondary}"
                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                <ProgressBar Grid.Column="1" Width="180" Height="4" Minimum="0" Maximum="100"
+                <ProgressBar Grid.Column="1" Width="160" Height="4" Minimum="0" Maximum="100"
                              Value="{Binding SaveProgress}"
                              IsVisible="{Binding IsSaving}"
                              VerticalAlignment="Center" />

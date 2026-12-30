@@ -8,16 +8,16 @@
              x:DataType="vm:MainWindowViewModel"
              x:Class="TidyMemo.Views.RenamePreviewer">
     <Grid RowDefinitions="Auto,*">
-        <!-- Studio Column Header Strip -->
+        <!-- Responsive Studio Column Header Strip -->
         <Border Grid.Row="0" Background="{DynamicResource StudioBgToolbar}"
                 BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 0 1"
-                Padding="14 6">
-            <Grid ColumnDefinitions="2.4*,28,2.8*,2.2*,Auto" ColumnSpacing="8">
-                <TextBlock Grid.Column="0" Text="NOM ACTUEL" Classes="panelTitle" />
+                Padding="12 6">
+            <Grid ColumnDefinitions="2.2*,22,2.6*,2*,Auto" ColumnSpacing="6">
+                <TextBlock Grid.Column="0" Text="{DynamicResource Images.Col.CurrentName}" Classes="panelTitle" TextTrimming="CharacterEllipsis" />
                 <TextBlock Grid.Column="1" Text="→" Classes="panelTitle" HorizontalAlignment="Center" />
-                <TextBlock Grid.Column="2" Text="NOUVEAU NOM" Classes="panelTitle" />
-                <TextBlock Grid.Column="3" Text="DOSSIER CIBLE" Classes="panelTitle" />
-                <TextBlock Grid.Column="4" Text="STATUT" Classes="panelTitle" MinWidth="110" TextAlignment="Right" />
+                <TextBlock Grid.Column="2" Text="{DynamicResource Images.Col.NewName}" Classes="panelTitle" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="3" Text="{DynamicResource Images.Col.DestFolder}" Classes="panelTitle" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="4" Text="{DynamicResource Images.Col.Status}" Classes="panelTitle" MinWidth="84" TextAlignment="Right" />
             </Grid>
         </Border>
 
@@ -28,7 +28,7 @@
                      ItemsSource="{Binding RenamePreviews, UpdateSourceTrigger=PropertyChanged}">
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="models:PreviewModel">
-                        <Grid ColumnDefinitions="2.4*,28,2.8*,2.2*,Auto" ColumnSpacing="8" Margin="4 3">
+                        <Grid ColumnDefinitions="2.2*,22,2.6*,2*,Auto" ColumnSpacing="6" Margin="2 3">
                             <TextBlock Grid.Column="0" Text="{Binding OldFilename}"
                                        Classes="mono" Foreground="{DynamicResource StudioTextSecondary}"
                                        TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SourcePath}"
@@ -44,7 +44,7 @@
                                        FontSize="11" Foreground="{DynamicResource StudioTextMuted}"
                                        TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DestinationFolderPath}"
                                        VerticalAlignment="Center" />
-                            <Panel Grid.Column="4" MinWidth="110" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Panel Grid.Column="4" MinWidth="84" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <Border Classes="pillSuccess" IsVisible="{Binding !IsDisambiguated}" HorizontalAlignment="Right">
                                     <TextBlock Text="{Binding StatusLabel}" FontSize="10.5"
                                                Foreground="{DynamicResource StudioAccentSage}" />

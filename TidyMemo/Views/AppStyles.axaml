@@ -286,7 +286,7 @@
         <Setter Property="BorderThickness" Value="0 0 0 2" />
         <Setter Property="CornerRadius" Value="0" />
         <Setter Property="Foreground" Value="{DynamicResource StudioTextMuted}" />
-        <Setter Property="Padding" Value="18 0" />
+        <Setter Property="Padding" Value="13 0" />
         <Setter Property="Height" Value="44" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FontSize" Value="12" />
@@ -337,9 +337,10 @@
         <Setter Property="BorderThickness" Value="0 0 0 2" />
         <Setter Property="CornerRadius" Value="0" />
         <Setter Property="Foreground" Value="{DynamicResource StudioTextMuted}" />
-        <Setter Property="Padding" Value="8 7" />
-        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Padding" Value="5 7" />
+        <Setter Property="FontSize" Value="11" />
         <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.inspectorTab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource StudioBgHover}" />

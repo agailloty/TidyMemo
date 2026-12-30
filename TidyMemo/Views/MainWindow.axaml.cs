@@ -1,8 +1,10 @@
 using System;
+using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Markup.Xaml;
+using TidyMemo.Controls;
 using TidyMemo.Services;
 using TidyMemo.ViewModels;
 
@@ -30,6 +32,7 @@ public partial class MainWindow : Window
     }
 
     private Grid? OverlayGrid => this.FindControl<Grid>("MainWindowOverlay");
+    private Grid? ImagesGrid => this.FindControl<Grid>("ImagesWorkspaceGrid");
     public MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
 
     private void InitializeComponent()
@@ -43,6 +46,7 @@ public partial class MainWindow : Window
         {
             _hookedViewModel.CopyTextRequested -= OnCopyTextRequested;
             _hookedViewModel.QuitRequested -= OnQuitRequested;
+            _hookedViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         }
 
         _hookedViewModel = DataContext as MainWindowViewModel;
@@ -50,7 +54,25 @@ public partial class MainWindow : Window
         {
             _hookedViewModel.CopyTextRequested += OnCopyTextRequested;
             _hookedViewModel.QuitRequested += OnQuitRequested;
+            _hookedViewModel.PropertyChanged += OnViewModelPropertyChanged;
+            SyncImagesPaneLayout();
         }
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainWindowViewModel.ImagesShowLeftPanel)
+            or nameof(MainWindowViewModel.ImagesShowInspector))
+        {
+            SyncImagesPaneLayout();
+        }
+    }
+
+    private void SyncImagesPaneLayout()
+    {
+        if (_hookedViewModel is null || ImagesGrid is null) return;
+        StudioGridHelper.SetColumnExpanded(ImagesGrid, 0, _hookedViewModel.ImagesShowLeftPanel, 220, 170, 360);
+        StudioGridHelper.SetColumnExpanded(ImagesGrid, 4, _hookedViewModel.ImagesShowInspector, 295, 240, 420);
     }
 
     private async void OnCopyTextRequested(object? sender, string text)
