@@ -834,7 +834,7 @@ public sealed partial class TidyMemoCli
 
     private void PrintExifHelp()
     {
-        _stdout.WriteLine("TidyMemo exif — EXIF, IPTC/XMP, GPS, Favorites & Track Sync");
+        _stdout.WriteLine("TidyMemo exif: EXIF, IPTC/XMP, GPS, Favorites & Track Sync");
         _stdout.WriteLine("  TidyMemo exif inspect    <paths...> [--filter all|with-gps|missing-gps] [--tag-filter <q>] [--recursive] [--json]");
         _stdout.WriteLine("  TidyMemo exif set-gps    <paths...> (--coords <str> | --lat <n> --lon <n>) [--alt <m>] [--direction <deg>] [--sublocation/--city/--state/--country/--country-code]");
         _stdout.WriteLine("  TidyMemo exif copy-gps   --from <source> --to <targets...> [--include-location]");

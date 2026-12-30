@@ -116,6 +116,7 @@ public sealed record CliSlideshowResultDto(
     string? ErrorMessage);
 
 public sealed record CliConfigDto(
+    string Language,
     string ThemeVariant,
     string FfmpegPath,
     bool IsFfmpegConfigured,

@@ -275,6 +275,7 @@ TidyMemo config show --json
 
 # Modifier les paramètres
 TidyMemo config set \
+  --language fr \
   --theme dark \
   --output-subfolder Final \
   --exiftool-preserve-date true \

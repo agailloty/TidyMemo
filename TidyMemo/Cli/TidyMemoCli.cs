@@ -359,16 +359,16 @@ public sealed partial class TidyMemoCli
 
     private static readonly (string Slug, VideoCompressionPreset Preset)[] VideoPresetCatalog =
     {
-        ("auto", new VideoCompressionPreset { Name = "Auto (default)", Description = "FFmpeg defaults — keeps source format, resolution, audio and metadata", Crf = 0, FfmpegPreset = "medium", UseEncoderDefaults = true }),
-        ("compact", new VideoCompressionPreset { Name = "Compact", Description = "CRF 30 · medium — efficient compression and reduced size", Crf = 30, FfmpegPreset = "medium" }),
-        ("very-high", new VideoCompressionPreset { Name = "Very high quality", Description = "CRF 18 · slow — near-original quality, large files", Crf = 18, FfmpegPreset = "slow" }),
-        ("high", new VideoCompressionPreset { Name = "High quality", Description = "CRF 22 · medium — excellent quality, good compression", Crf = 22, FfmpegPreset = "medium" }),
-        ("balanced", new VideoCompressionPreset { Name = "Balanced", Description = "CRF 27 · veryfast — good quality/size trade-off (recommended)", Crf = 27, FfmpegPreset = "veryfast" }),
-        ("reduced", new VideoCompressionPreset { Name = "Reduced size", Description = "CRF 30 · veryfast — lighter files, slight quality loss", Crf = 30, FfmpegPreset = "veryfast" }),
-        ("minimum", new VideoCompressionPreset { Name = "Minimum size", Description = "CRF 36 · ultrafast — maximum compression, reduced quality", Crf = 36, FfmpegPreset = "ultrafast" }),
-        ("1080p", new VideoCompressionPreset { Name = "Full HD (1080p)", Description = "CRF 23 · veryfast — scales to 1920x... (source >= 1080p)", Crf = 23, FfmpegPreset = "veryfast", ScaleFilter = "1920:-2" }),
-        ("720p", new VideoCompressionPreset { Name = "HD (720p)", Description = "CRF 23 · veryfast — scales to 1280x... (source >= 720p)", Crf = 23, FfmpegPreset = "veryfast", ScaleFilter = "1280:-2" }),
-        ("social", new VideoCompressionPreset { Name = "Social media", Description = "CRF 28 · veryfast — 720p optimised for online sharing", Crf = 28, FfmpegPreset = "veryfast", ScaleFilter = "1280:-2" })
+        ("auto", new VideoCompressionPreset { Name = "Auto (default)", Description = "FFmpeg defaults (keeps source format, resolution, audio and metadata)", Crf = 0, FfmpegPreset = "medium", UseEncoderDefaults = true }),
+        ("compact", new VideoCompressionPreset { Name = "Compact", Description = "CRF 30 · medium (efficient compression and reduced size)", Crf = 30, FfmpegPreset = "medium" }),
+        ("very-high", new VideoCompressionPreset { Name = "Very high quality", Description = "CRF 18 · slow (near-original quality, large files)", Crf = 18, FfmpegPreset = "slow" }),
+        ("high", new VideoCompressionPreset { Name = "High quality", Description = "CRF 22 · medium (excellent quality, good compression)", Crf = 22, FfmpegPreset = "medium" }),
+        ("balanced", new VideoCompressionPreset { Name = "Balanced", Description = "CRF 27 · veryfast (good quality/size trade-off, recommended)", Crf = 27, FfmpegPreset = "veryfast" }),
+        ("reduced", new VideoCompressionPreset { Name = "Reduced size", Description = "CRF 30 · veryfast (lighter files, slight quality loss)", Crf = 30, FfmpegPreset = "veryfast" }),
+        ("minimum", new VideoCompressionPreset { Name = "Minimum size", Description = "CRF 36 · ultrafast (maximum compression, reduced quality)", Crf = 36, FfmpegPreset = "ultrafast" }),
+        ("1080p", new VideoCompressionPreset { Name = "Full HD (1080p)", Description = "CRF 23 · veryfast (scales to 1920px when source >= 1080p)", Crf = 23, FfmpegPreset = "veryfast", ScaleFilter = "1920:-2" }),
+        ("720p", new VideoCompressionPreset { Name = "HD (720p)", Description = "CRF 23 · veryfast (scales to 1280px when source >= 720p)", Crf = 23, FfmpegPreset = "veryfast", ScaleFilter = "1280:-2" }),
+        ("social", new VideoCompressionPreset { Name = "Social media", Description = "CRF 28 · veryfast (720p optimized for online sharing)", Crf = 28, FfmpegPreset = "veryfast", ScaleFilter = "1280:-2" })
     };
 
     private async Task<int> RunVideoCommandAsync(string[] args, CancellationToken ct)
@@ -650,7 +650,7 @@ public sealed partial class TidyMemoCli
         }
 
         foreach (var t in list)
-            _stdout.WriteLine($"  {t.Id,-16} [{t.Category,-10}] {t.DisplayName} — {t.Description}");
+            _stdout.WriteLine($"  {t.Id,-16} [{t.Category,-10}] {t.DisplayName}: {t.Description}");
         return 0;
     }
 
@@ -671,7 +671,7 @@ public sealed partial class TidyMemoCli
         }
 
         foreach (var m in list)
-            _stdout.WriteLine($"  {m.Id,-18} [{m.Category,-10}] {m.DisplayName} — {m.Description}");
+            _stdout.WriteLine($"  {m.Id,-18} [{m.Category,-10}] {m.DisplayName}: {m.Description}");
         return 0;
     }
 
@@ -1058,6 +1058,7 @@ public sealed partial class TidyMemoCli
             return 0;
         }
 
+        _stdout.WriteLine($"Language:               {dto.Language}");
         _stdout.WriteLine($"Theme:                  {dto.ThemeVariant}");
         _stdout.WriteLine($"FFmpeg:                 {(string.IsNullOrEmpty(dto.FfmpegPath) ? "(not set)" : dto.FfmpegPath)} [{(dto.IsFfmpegConfigured ? "OK" : "missing")}]");
         _stdout.WriteLine($"ExifTool:               {(string.IsNullOrEmpty(dto.ExifToolPath) ? "(not set)" : dto.ExifToolPath)} [{(dto.IsExifToolConfigured ? "OK" : "missing")}]");
@@ -1074,7 +1075,7 @@ public sealed partial class TidyMemoCli
         var flags = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "--json", "--help", "-h" };
         var opts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "--ffmpeg", "--exiftool", "--output-subfolder", "--theme",
+            "--ffmpeg", "--exiftool", "--output-subfolder", "--theme", "--language",
             "--exiftool-backups", "--exiftool-preserve-date", "--video-enabled"
         };
         if (!CliParsedArgs.TryParse(args, flags, opts, out var parsed, out var err))
@@ -1085,6 +1086,13 @@ public sealed partial class TidyMemoCli
         if (parsed.GetOption("--ffmpeg") is { } ff) settings.FfmpegPath = ff;
         if (parsed.GetOption("--exiftool") is { } et) settings.ExifToolPath = et;
         if (parsed.GetOption("--output-subfolder") is { } sub) settings.OutputSubfolderName = sub;
+        if (parsed.GetOption("--language") is { } lang)
+        {
+            var normalizedLang = lang.Trim().ToLowerInvariant();
+            if (normalizedLang is not ("auto" or "fr" or "en"))
+                return FailUsage("Invalid --language. Use: auto, fr, or en.");
+            settings.Language = normalizedLang;
+        }
         if (parsed.GetOption("--theme") is { } theme)
         {
             if (!theme.Equals("dark", StringComparison.OrdinalIgnoreCase) && !theme.Equals("light", StringComparison.OrdinalIgnoreCase))
@@ -1163,6 +1171,7 @@ public sealed partial class TidyMemoCli
     // ══════════════════════════════════════════════════════════════════════
 
     private CliConfigDto BuildConfigDto(AppSettings s) => new(
+        string.IsNullOrWhiteSpace(s.Language) ? "auto" : s.Language,
         string.IsNullOrWhiteSpace(s.ThemeVariant) ? "Dark" : s.ThemeVariant,
         s.FfmpegPath,
         !string.IsNullOrWhiteSpace(s.FfmpegPath) && File.Exists(s.FfmpegPath),
@@ -1263,7 +1272,7 @@ public sealed partial class TidyMemoCli
 
     public void PrintRootHelp()
     {
-        _stdout.WriteLine("TidyMemo — Local Photo & Video Studio (GUI & CLI)");
+        _stdout.WriteLine("TidyMemo: Local Photo & Video Studio (GUI & CLI)");
         _stdout.WriteLine();
         _stdout.WriteLine("Usage:");
         _stdout.WriteLine("  TidyMemo                                     Launch the Studio graphical interface");
@@ -1284,7 +1293,7 @@ public sealed partial class TidyMemoCli
 
     private void PrintImagesHelp()
     {
-        _stdout.WriteLine("TidyMemo images — Photo Renaming, Folder Organization & EXIF Token Explorer");
+        _stdout.WriteLine("TidyMemo images: Photo Renaming, Folder Organization & EXIF Token Explorer");
         _stdout.WriteLine("  TidyMemo images preview <paths...> [options]");
         _stdout.WriteLine("  TidyMemo images rename  <paths...> [options] [--dry-run]");
         _stdout.WriteLine("  TidyMemo images exif-tokens <paths...> [--recursive] [--json]");
@@ -1295,7 +1304,7 @@ public sealed partial class TidyMemoCli
 
     private void PrintVideoHelp()
     {
-        _stdout.WriteLine("TidyMemo video — Batch Video Toolkit");
+        _stdout.WriteLine("TidyMemo video: Batch Video Toolkit");
         _stdout.WriteLine("  TidyMemo video compress <paths...> [--preset balanced] [--codec default|h264|h265] [--crf 0-51] [--encoder-preset medium]");
         _stdout.WriteLine("  TidyMemo video speed    <paths...> --factor <1..100>");
         _stdout.WriteLine("  TidyMemo video convert  <paths...> --format mp4|mkv|mov|webm|avi");
@@ -1306,7 +1315,7 @@ public sealed partial class TidyMemoCli
 
     private void PrintSlideshowHelp()
     {
-        _stdout.WriteLine("TidyMemo slideshow — SlideTune Slideshow Renderer & Creator");
+        _stdout.WriteLine("TidyMemo slideshow: SlideTune Slideshow Renderer & Creator");
         _stdout.WriteLine("  TidyMemo slideshow render <project.slidetune> [--output <video.mp4>] [--ffmpeg <path>]");
         _stdout.WriteLine("  TidyMemo slideshow create <paths...> --output <video.mp4> [--save-project <file.slidetune>] [options]");
         _stdout.WriteLine("  TidyMemo slideshow transitions [--json]");
@@ -1322,9 +1331,9 @@ public sealed partial class TidyMemoCli
 
     private void PrintConfigHelp()
     {
-        _stdout.WriteLine("TidyMemo config — Settings & Local Toolchains");
+        _stdout.WriteLine("TidyMemo config: Settings & Local Toolchains");
         _stdout.WriteLine("  TidyMemo config show [--json]");
-        _stdout.WriteLine("  TidyMemo config set [--ffmpeg <path>] [--exiftool <path>] [--output-subfolder <name>] [--theme dark|light]");
+        _stdout.WriteLine("  TidyMemo config set [--ffmpeg <path>] [--exiftool <path>] [--output-subfolder <name>] [--theme dark|light] [--language auto|fr|en]");
         _stdout.WriteLine("                      [--exiftool-backups true|false] [--exiftool-preserve-date true|false] [--video-enabled true|false]");
         _stdout.WriteLine("  TidyMemo config setup-ffmpeg");
         _stdout.WriteLine("  TidyMemo config setup-exiftool [--detect]");
