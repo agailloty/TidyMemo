@@ -171,14 +171,20 @@ public class RenamerService
             var destination = preview.DestinationFolderPath ?? preview.FolderPath ?? string.Empty;
             var candidate = Path.Combine(destination, newName + preview.Extension);
             var source = Path.Combine(preview.FolderPath ?? string.Empty, preview.OldFilename ?? string.Empty);
+            var disambiguated = false;
+            string? suffix = null;
             while (!uniqueFilenames.Add(candidate) ||
                    (File.Exists(candidate) && !string.Equals(candidate, source, StringComparison.OrdinalIgnoreCase)))
             {
-                newName = $"{preview.NewFilename}_{i}";
+                suffix = $"_{i}";
+                newName = $"{preview.NewFilename}{suffix}";
+                disambiguated = true;
                 i++;
                 candidate = Path.Combine(destination, newName + preview.Extension);
             }
             preview.NewFilename = newName;
+            preview.IsDisambiguated = disambiguated;
+            preview.DisambiguationSuffix = suffix;
         }
         return previews;
     }

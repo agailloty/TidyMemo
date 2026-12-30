@@ -4,26 +4,64 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              xmlns:vm="using:TidyMemo.ViewModels"
+             xmlns:models="using:TidyMemo.Models"
              x:DataType="vm:MainWindowViewModel"
              x:Class="TidyMemo.Views.RenamePreviewer">
-    <Grid>
-        <ScrollViewer IsVisible="{Binding !IsBusy}" HorizontalScrollBarVisibility="Auto">
-            <ListBox Background="Transparent" ItemsSource="{Binding RenamePreviews, UpdateSourceTrigger=PropertyChanged}">
+    <Grid RowDefinitions="Auto,*">
+        <!-- Studio Column Header Strip -->
+        <Border Grid.Row="0" Background="{DynamicResource StudioBgToolbar}"
+                BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0 0 0 1"
+                Padding="14 6">
+            <Grid ColumnDefinitions="2.4*,28,2.8*,2.2*,Auto" ColumnSpacing="8">
+                <TextBlock Grid.Column="0" Text="NOM ACTUEL" Classes="panelTitle" />
+                <TextBlock Grid.Column="1" Text="→" Classes="panelTitle" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="NOUVEAU NOM" Classes="panelTitle" />
+                <TextBlock Grid.Column="3" Text="DOSSIER CIBLE" Classes="panelTitle" />
+                <TextBlock Grid.Column="4" Text="STATUT" Classes="panelTitle" MinWidth="110" TextAlignment="Right" />
+            </Grid>
+        </Border>
+
+        <!-- Preview Rows -->
+        <Grid Grid.Row="1">
+            <ListBox Classes="studioList" IsVisible="{Binding !IsBusy}"
+                     Padding="6 4"
+                     ItemsSource="{Binding RenamePreviews, UpdateSourceTrigger=PropertyChanged}">
                 <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Grid ColumnDefinitions="3*,Auto,4*">
-                            <TextBlock Grid.Column="0" Text="{Binding OldFilename}" />
-                            <TextBlock Grid.Column="1" Text="=>" Margin="8 0" />
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="{Binding NewNameWithExtension}" />
-                                <TextBlock Text="{Binding DestinationFolderPath}" FontSize="11" Opacity="0.55"
-                                           TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
+                    <DataTemplate x:DataType="models:PreviewModel">
+                        <Grid ColumnDefinitions="2.4*,28,2.8*,2.2*,Auto" ColumnSpacing="8" Margin="4 3">
+                            <TextBlock Grid.Column="0" Text="{Binding OldFilename}"
+                                       Classes="mono" Foreground="{DynamicResource StudioTextSecondary}"
+                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SourcePath}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="→" HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource StudioTextMuted}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding NewNameWithExtension}"
+                                       Classes="mono" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource StudioTextPrimary}"
+                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DestinationPath}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Text="{Binding DestinationFolderPath}"
+                                       FontSize="11" Foreground="{DynamicResource StudioTextMuted}"
+                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DestinationFolderPath}"
+                                       VerticalAlignment="Center" />
+                            <Panel Grid.Column="4" MinWidth="110" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border Classes="pillSuccess" IsVisible="{Binding !IsDisambiguated}" HorizontalAlignment="Right">
+                                    <TextBlock Text="{Binding StatusLabel}" FontSize="10.5"
+                                               Foreground="{DynamicResource StudioAccentSage}" />
+                                </Border>
+                                <Border Classes="pillWarning" IsVisible="{Binding IsDisambiguated}" HorizontalAlignment="Right">
+                                    <TextBlock Text="{Binding StatusLabel}" FontSize="10.5"
+                                               Foreground="{DynamicResource StudioWarningText}" />
+                                </Border>
+                            </Panel>
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-        </ScrollViewer>
-        <Image Source="/Assets/wait-spinner.gif" Width="50" Height="50" IsVisible="{Binding IsBusy, UpdateSourceTrigger=PropertyChanged}" />
+
+            <Image Source="/Assets/wait-spinner.gif" Width="42" Height="42"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   IsVisible="{Binding IsBusy, UpdateSourceTrigger=PropertyChanged}" />
+        </Grid>
     </Grid>
 </UserControl>

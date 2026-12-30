@@ -1,4 +1,7 @@
+using System;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Markup.Xaml;
 using TidyMemo.Services;
 using TidyMemo.ViewModels;
@@ -7,15 +10,23 @@ namespace TidyMemo.Views;
 
 public partial class MainWindow : Window
 {
+    private MainWindowViewModel? _hookedViewModel;
+
     public MainWindow()
     {
         InitializeComponent();
         var dialogService = new DialogService(this);
         DataContext = new MainWindowViewModel(dialogService);
         var screen = Screens.Primary;
-        // Set width and height as percentages of the screen
         if (screen is not null)
-            Width = screen.WorkingArea.Width * 0.5;
+        {
+            Width = Math.Max(1180, screen.WorkingArea.Width * 0.72);
+            Height = Math.Max(740, screen.WorkingArea.Height * 0.78);
+        }
+
+        DataContextChanged += (_, _) => HookViewModel();
+        KeyDown += OnWindowKeyDown;
+        HookViewModel();
     }
 
     private Grid? OverlayGrid => this.FindControl<Grid>("MainWindowOverlay");
@@ -24,6 +35,55 @@ public partial class MainWindow : Window
     private void InitializeComponent()
     {
         AvaloniaXamlLoader.Load(this);
+    }
+
+    private void HookViewModel()
+    {
+        if (_hookedViewModel is not null)
+        {
+            _hookedViewModel.CopyTextRequested -= OnCopyTextRequested;
+            _hookedViewModel.QuitRequested -= OnQuitRequested;
+        }
+
+        _hookedViewModel = DataContext as MainWindowViewModel;
+        if (_hookedViewModel is not null)
+        {
+            _hookedViewModel.CopyTextRequested += OnCopyTextRequested;
+            _hookedViewModel.QuitRequested += OnQuitRequested;
+        }
+    }
+
+    private async void OnCopyTextRequested(object? sender, string text)
+    {
+        try
+        {
+            var clipboard = GetTopLevel(this)?.Clipboard;
+            if (clipboard is not null)
+                await clipboard.SetTextAsync(text);
+        }
+        catch
+        {
+            // Ignore clipboard failures on headless environments
+        }
+    }
+
+    private void OnQuitRequested(object? sender, EventArgs e) => Close();
+
+    private void OnWindowKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && DataContext is MainWindowViewModel vm)
+        {
+            if (vm.IsAboutOpen)
+            {
+                vm.IsAboutOpen = false;
+                e.Handled = true;
+            }
+            else if (vm.IsPreferencesOpen)
+            {
+                vm.IsPreferencesOpen = false;
+                e.Handled = true;
+            }
+        }
     }
 
     public void ShowOverlay()
