@@ -1,0 +1,601 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:TidyMemo.ViewModels"
+             xmlns:models="using:TidyMemo.Models"
+             xmlns:controls="using:TidyMemo.Controls"
+             mc:Ignorable="d" d:DesignWidth="1120" d:DesignHeight="720"
+             x:DataType="vm:ExifGpsEditorViewModel"
+             x:Class="TidyMemo.Views.ExifGpsEditorView">
+
+    <Grid Margin="12" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+
+        <!-- ── Row 0: ExifTool setup banner when missing ───────────────── -->
+        <Border Grid.Row="0" Classes="warningCard"
+                IsVisible="{Binding !IsExifToolConfigured}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <TextBlock Grid.Column="0" Text="!" FontSize="22" FontWeight="Bold"
+                           Foreground="#D97706" VerticalAlignment="Top" />
+                <StackPanel Grid.Column="1" Spacing="3">
+                    <TextBlock Text="ExifTool is needed to save EXIF/GPS edits and read full video metadata"
+                               FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Settings.ExifToolConfigurationMessage}"
+                               TextWrapping="Wrap" Opacity="0.8" FontSize="12" />
+                    <ProgressBar Minimum="0" Maximum="100" Height="5" Margin="0 4 0 0"
+                                 Value="{Binding Settings.ExifToolDownloadProgress}"
+                                 IsVisible="{Binding Settings.IsDownloadingExifTool}" />
+                    <TextBlock Text="{Binding Settings.ExifToolDownloadStatus}"
+                               IsVisible="{Binding !!Settings.ExifToolDownloadStatus}"
+                               TextWrapping="Wrap" FontSize="11" Opacity="0.75" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="5" MinWidth="210">
+                    <Button Content="{Binding Settings.ExifToolManifestVersion, StringFormat='Download ExifTool {0}'}"
+                            Classes="accent" HorizontalAlignment="Stretch"
+                            Command="{Binding Settings.DownloadExifToolCommand}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                        <Button Grid.Column="0" Content="Browse…" HorizontalAlignment="Stretch"
+                                Command="{Binding Settings.BrowseExifToolCommand}" />
+                        <Button Grid.Column="1" Content="Settings" HorizontalAlignment="Stretch"
+                                Command="{Binding OpenExifToolSettingsCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ── Row 1: GeoSetter-inspired top toolbar ───────────────────── -->
+        <Border Grid.Row="1" Classes="card" Padding="10 8">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Content="📂 Add Folder" Classes="accent" Command="{Binding AddFolderCommand}" />
+                    <Button Content="+ Add Files" Command="{Binding AddFilesCommand}" />
+                    <CheckBox Content="Subfolders" IsChecked="{Binding IncludeSubfolders, Mode=TwoWay}"
+                              VerticalAlignment="Center" Margin="4 0" />
+                    <Button Content="↻" ToolTip.Tip="Reload metadata from disk" Command="{Binding RefreshCommand}" />
+                    <Button Content="Clear" ToolTip.Tip="Clear file list" Command="{Binding ClearAllCommand}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Button Content="Copy GPS" ToolTip.Tip="Copy GPS from active file"
+                            Command="{Binding CopyGpsCommand}" />
+                    <Button Content="Paste GPS" ToolTip.Tip="Paste copied GPS to selected file(s)"
+                            Command="{Binding PasteGpsToSelectedCommand}" />
+                    <Button Content="Remove GPS" ToolTip.Tip="Stage GPS removal on selected file(s)"
+                            Command="{Binding RemoveGpsFromSelectedCommand}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Content="Revert" ToolTip.Tip="Revert unsaved edits on selected file(s)"
+                            Command="{Binding RevertSelectedCommand}" />
+                    <Button Content="Discard All" ToolTip.Tip="Discard all unsaved edits"
+                            Command="{Binding DiscardAllChangesCommand}" />
+                    <Button Content="{Binding SaveButtonText}" Classes="accent" FontWeight="Bold"
+                            Command="{Binding SaveChangesCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ── Row 2: Main GeoSetter split workspace ───────────────────── -->
+        <Grid Grid.Row="2" ColumnDefinitions="1.05*,6,1.25*">
+
+            <!-- ── Left Pane: Media File List ──────────────────────────── -->
+            <Border Grid.Column="0" Classes="card" Padding="10">
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+
+                    <!-- Filter & Search -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBox Grid.Column="0" Text="{Binding SearchQuery, Mode=TwoWay}"
+                                 PlaceholderText="Search filename, city, camera…" />
+                        <ComboBox Grid.Column="1" Width="125"
+                                  ItemsSource="{Binding FilterModes}"
+                                  SelectedItem="{Binding SelectedFilterMode, Mode=TwoWay}" />
+                    </Grid>
+
+                    <!-- Selection bar & Counters -->
+                    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
+                            <Button Content="All" Padding="8 3" FontSize="11" Command="{Binding SelectAllCommand}" />
+                            <Button Content="No GPS" Padding="8 3" FontSize="11" Command="{Binding SelectMissingGpsCommand}" />
+                            <Button Content="Modified" Padding="8 3" FontSize="11" Command="{Binding SelectModifiedCommand}" />
+                            <Button Content="None" Padding="8 3" FontSize="11" Command="{Binding ClearSelectionCommand}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock FontSize="11" Opacity="0.7"
+                                       Text="{Binding TotalCount, StringFormat='Total: {0}'}" />
+                            <TextBlock FontSize="11" Foreground="#16A34A" FontWeight="SemiBold"
+                                       Text="{Binding GeotaggedCount, StringFormat='GPS: {0}'}" />
+                            <TextBlock FontSize="11" Foreground="#D97706" FontWeight="SemiBold"
+                                       IsVisible="{Binding HasModifiedItems}"
+                                       Text="{Binding ModifiedCount, StringFormat='Unsaved: {0}'}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Media ListBox -->
+                    <ListBox Grid.Row="2"
+                             Background="Transparent"
+                             ItemsSource="{Binding FilteredItems}"
+                             SelectedItem="{Binding ActiveItem, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MediaMetadataItemViewModel">
+                                <Grid ColumnDefinitions="Auto,44,*,Auto" ColumnSpacing="8" Margin="0 3">
+                                    <!-- Multi-select checkbox -->
+                                    <CheckBox Grid.Column="0"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                              VerticalAlignment="Center" />
+
+                                    <!-- Thumbnail / Video icon -->
+                                    <Border Grid.Column="1" Width="42" Height="42" CornerRadius="6"
+                                            Background="#1864748B" ClipToBounds="True">
+                                        <Panel>
+                                            <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"
+                                                   IsVisible="{Binding Thumbnail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                            <TextBlock Text="🎬" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       IsVisible="{Binding IsVideo}" />
+                                            <TextBlock Text="📷" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       IsVisible="{Binding ShowPhotoPlaceholder}"
+                                                       Opacity="0.6" />
+                                        </Panel>
+                                    </Border>
+
+                                    <!-- Filename, date, badges -->
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <TextBlock Text="●" Foreground="#F59E0B" FontSize="12"
+                                                       IsVisible="{Binding HasUnsavedChanges}"
+                                                       ToolTip.Tip="Unsaved metadata changes" />
+                                            <TextBlock Text="{Binding FileName}" FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding FilePath}" />
+                                            <Border CornerRadius="4" Padding="4 1" Background="#206366F1"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding MediaBadge}" FontSize="9" FontWeight="Bold" />
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{Binding DateTakenDisplay}" FontSize="11" Opacity="0.65" />
+                                            <TextBlock Text="{Binding CameraSummary}" FontSize="11" Opacity="0.55"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <!-- Right GPS + Location summary -->
+                                    <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="1">
+                                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+                                            <TextBlock Text="📍" FontSize="11" IsVisible="{Binding HasGps}" />
+                                            <TextBlock Text="{Binding CoordinatesDisplay}" FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Opacity="{Binding CoordinatesOpacity}" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding LocationSummary}" FontSize="10.5" Opacity="0.65"
+                                                   HorizontalAlignment="Right"
+                                                   IsVisible="{Binding !!LocationSummary}" />
+                                        <TextBlock Text="{Binding AltitudeDisplay}" FontSize="10" Opacity="0.5"
+                                                   HorizontalAlignment="Right"
+                                                   IsVisible="{Binding HasGps}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Target footer -->
+                    <Border Grid.Row="3" Background="#1264748B" CornerRadius="6" Padding="8 5">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="{Binding TargetCountText}" FontSize="11.5" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" FontSize="11" Opacity="0.65"
+                                       Text="Check items for batch edits, or click one row" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
+
+            <!-- ── Right Pane: Map (top) + GeoSetter Inspector Tabs (bottom) ── -->
+            <Grid Grid.Column="2" RowDefinitions="1.15*,6,1.15*">
+
+                <!-- ── Top Right: Interactive GeoSetter Map ────────────── -->
+                <Border Grid.Row="0" Classes="card" Padding="6">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="6">
+                        <!-- Map Controls Bar -->
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Button Content="+" Width="28" Padding="0" ToolTip.Tip="Zoom in" Click="OnZoomInClick" />
+                                <Button Content="−" Width="28" Padding="0" ToolTip.Tip="Zoom out" Click="OnZoomOutClick" />
+                                <Button Content="Fit" Padding="8 3" FontSize="11.5" ToolTip.Tip="Fit map to markers and track"
+                                        Command="{Binding FitMapToAllCommand}" />
+                                <Button Content="Center" Padding="8 3" FontSize="11.5" ToolTip.Tip="Center on active item"
+                                        Command="{Binding CenterOnActiveCommand}" />
+                                <CheckBox Content="★" ToolTip.Tip="Show favorite locations on map"
+                                          IsChecked="{Binding ShowFavoritesOnMap, Mode=TwoWay}" Margin="4 0 0 0" />
+                                <CheckBox Content="〰" ToolTip.Tip="Show GPS track on map"
+                                          IsChecked="{Binding ShowTrackOnMap, Mode=TwoWay}" />
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="1" Text="{Binding TargetMarkerDisplay}"
+                                       FontSize="11" Opacity="0.75" VerticalAlignment="Center"
+                                       HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+                            <Button Grid.Column="2" Content="📍 Assign Marker" Classes="accent"
+                                    Padding="10 4" FontSize="12" FontWeight="SemiBold"
+                                    ToolTip.Tip="Assign the red map marker coordinates to the selected file(s)"
+                                    Command="{Binding AssignMapPositionToSelectedCommand}" />
+                        </Grid>
+
+                        <!-- Native Avalonia OpenStreetMap Control -->
+                        <Border Grid.Row="1" CornerRadius="8" ClipToBounds="True"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                            <controls:GpsMapControl x:Name="MapControl"
+                                                    CenterLatitude="{Binding MapCenterLatitude, Mode=TwoWay}"
+                                                    CenterLongitude="{Binding MapCenterLongitude, Mode=TwoWay}"
+                                                    Zoom="{Binding MapZoom, Mode=TwoWay}"
+                                                    TargetLatitude="{Binding TargetLatitude, Mode=TwoWay}"
+                                                    TargetLongitude="{Binding TargetLongitude, Mode=TwoWay}"
+                                                    PhotoMarkers="{Binding PhotoMarkers}"
+                                                    FavoriteMarkers="{Binding FavoriteMarkers}"
+                                                    TrackPoints="{Binding TrackPoints}"
+                                                    ShowFavorites="{Binding ShowFavoritesOnMap}"
+                                                    ShowTrack="{Binding ShowTrackOnMap}" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <GridSplitter Grid.Row="1" Background="Transparent" ResizeDirection="Rows" />
+
+                <!-- ── Bottom Right: Inspector Tabs (GeoSetter Edit Data) ─ -->
+                <Border Grid.Row="2" Classes="card" Padding="6">
+                    <TabControl Padding="4">
+
+                        <!-- Tab 1: GPS & Location -->
+                        <TabItem Header="📍 GPS &amp; Location">
+                            <ScrollViewer Padding="6 6 10 6">
+                                <StackPanel Spacing="10">
+                                    <!-- Quick paste coordinates -->
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <TextBox Grid.Column="0" Text="{Binding QuickCoordinateInput, Mode=TwoWay}"
+                                                 PlaceholderText="Quick paste: 48.8584, 2.2945 · DMS · Google Maps URL" />
+                                        <Button Grid.Column="1" Content="Locate" Command="{Binding ParseQuickCoordinatesCommand}" />
+                                    </Grid>
+
+                                    <!-- Lat / Lon / Alt / Direction -->
+                                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                                        <StackPanel Grid.Column="0" Spacing="2">
+                                            <TextBlock Text="Latitude" FontSize="11" Opacity="0.7" />
+                                            <TextBox Text="{Binding EditLatitudeText, Mode=TwoWay}" PlaceholderText="48.858370" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="2">
+                                            <TextBlock Text="Longitude" FontSize="11" Opacity="0.7" />
+                                            <TextBox Text="{Binding EditLongitudeText, Mode=TwoWay}" PlaceholderText="2.294481" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Spacing="2">
+                                            <TextBlock Text="Altitude (m)" FontSize="11" Opacity="0.7" />
+                                            <TextBox Text="{Binding EditAltitudeText, Mode=TwoWay}" PlaceholderText="35" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="3" Spacing="2">
+                                            <TextBlock Text="Direction (°)" FontSize="11" Opacity="0.7" />
+                                            <TextBox Text="{Binding EditDirectionText, Mode=TwoWay}" PlaceholderText="0–360" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding EditDmsPreview}" FontSize="11" Opacity="0.65"
+                                               IsVisible="{Binding !!EditDmsPreview}" />
+
+                                    <!-- IPTC/XMP Location Fields (GeoSetter Location Tab) -->
+                                    <TextBlock Text="Location metadata (IPTC / XMP)" FontWeight="SemiBold" FontSize="12" Margin="0 2 0 0" />
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <StackPanel Grid.Column="0" Spacing="2">
+                                            <TextBlock Text="Sublocation / Spot" FontSize="11" Opacity="0.7" />
+                                            <TextBox Text="{Binding EditSublocation, Mode=TwoWay}" PlaceholderText="Champ de Mars" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="2">
+                                            <TextBlock Text="City" FontSize="11" Opacity="0.7" />
+                                            <TextBox Text="{Binding EditCity, Mode=TwoWay}" PlaceholderText="Paris" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,*,0.6*" ColumnSpacing="8">
+                                        <StackPanel Grid.Column="0" Spacing="2">
+                                            <TextBlock Text="State / Region" FontSize="11" Opacity="0.7" />
+                                            <TextBox Text="{Binding EditState, Mode=TwoWay}" PlaceholderText="Île-de-France" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="2">
+                                            <TextBlock Text="Country" FontSize="11" Opacity="0.7" />
+                                            <TextBox Text="{Binding EditCountry, Mode=TwoWay}" PlaceholderText="France" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Spacing="2">
+                                            <TextBlock Text="Code" FontSize="11" Opacity="0.7" />
+                                            <TextBox Text="{Binding EditCountryCode, Mode=TwoWay}" PlaceholderText="FRA" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Apply buttons -->
+                                    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                                        <Button Content="Apply GPS + Location" Classes="accent"
+                                                Command="{Binding ApplyGpsAndLocationToSelectedCommand}" />
+                                        <Button Content="Apply GPS Only"
+                                                Command="{Binding ApplyGpsToSelectedCommand}" />
+                                        <Button Content="Apply Location Only"
+                                                Command="{Binding ApplyLocationToSelectedCommand}" />
+                                        <Button Content="★ Save as Favorite"
+                                                Command="{Binding SaveCurrentPositionAsFavoriteCommand}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+
+                        <!-- Tab 2: Saved Favorite GPS Locations -->
+                        <TabItem Header="★ Favorites">
+                            <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Margin="6">
+                                <!-- Quick-save current coordinates as favorite -->
+                                <Border Background="#1064748B" CornerRadius="8" Padding="8">
+                                    <StackPanel Spacing="6">
+                                        <Grid ColumnDefinitions="1.4*,1*,Auto" ColumnSpacing="6">
+                                            <TextBox Grid.Column="0" Text="{Binding NewFavoriteName, Mode=TwoWay}"
+                                                     PlaceholderText="Favorite name (e.g. Home, Montmartre…)" />
+                                            <TextBox Grid.Column="1" Text="{Binding NewFavoriteCategory, Mode=TwoWay}"
+                                                     PlaceholderText="Category (optional)" />
+                                            <Button Grid.Column="2" Content="★ Save Current" Classes="accent"
+                                                    Command="{Binding SaveCurrentPositionAsFavoriteCommand}" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                            <CheckBox Grid.Column="0" Content="Apply favorite's City/Country metadata when assigning"
+                                                      FontSize="11.5"
+                                                      IsChecked="{Binding ApplyFavoriteLocationMetadata, Mode=TwoWay}" />
+                                            <Button Grid.Column="1" Content="Import" Padding="8 3" FontSize="11.5"
+                                                    Command="{Binding ImportFavoritesCommand}" />
+                                            <Button Grid.Column="2" Content="Export" Padding="8 3" FontSize="11.5"
+                                                    Command="{Binding ExportFavoritesCommand}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Search favorites -->
+                                <TextBox Grid.Row="1" Text="{Binding FavoriteSearchQuery, Mode=TwoWay}"
+                                         PlaceholderText="Filter saved locations by name, category or city…" />
+
+                                <!-- Saved favorites list -->
+                                <ListBox Grid.Row="2" Background="Transparent"
+                                         ItemsSource="{Binding FilteredFavorites}"
+                                         SelectedItem="{Binding SelectedFavorite, Mode=TwoWay}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="models:FavoriteGpsLocation">
+                                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6" Margin="0 3">
+                                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="1">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <TextBlock Text="★" Foreground="#EAB308" />
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                        <Border CornerRadius="4" Padding="5 1" Background="#187C3AED"
+                                                                IsVisible="{Binding !!Category}">
+                                                            <TextBlock Text="{Binding Category}" FontSize="10" />
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding CoordinatesDisplay}" FontSize="11" Opacity="0.7" />
+                                                    <TextBlock Text="{Binding LocationSummary}" FontSize="10.5" Opacity="0.6"
+                                                               IsVisible="{Binding !!LocationSummary}" />
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="Apply" Classes="accent"
+                                                        Padding="10 4" FontSize="11.5" VerticalAlignment="Center"
+                                                        Command="{Binding $parent[UserControl].((vm:ExifGpsEditorViewModel)DataContext).ApplyFavoriteToSelectedCommand}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Grid.Column="2" Content="Map"
+                                                        Padding="8 4" FontSize="11.5" VerticalAlignment="Center"
+                                                        Command="{Binding $parent[UserControl].((vm:ExifGpsEditorViewModel)DataContext).ShowFavoriteOnMapCommand}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Grid.Column="3" Content="×" Width="28" Padding="0"
+                                                        VerticalAlignment="Center" ToolTip.Tip="Delete favorite"
+                                                        Command="{Binding $parent[UserControl].((vm:ExifGpsEditorViewModel)DataContext).DeleteFavoriteCommand}"
+                                                        CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </TabItem>
+
+                        <!-- Tab 3: GPS Track Synchronization (GPX / KML / NMEA) -->
+                        <TabItem Header="〰 Track Sync">
+                            <ScrollViewer Padding="6 6 10 6">
+                                <StackPanel Spacing="9">
+                                    <!-- Load tracks bar -->
+                                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+                                        <Button Grid.Column="0" Content="Load GPX / KML / NMEA…" Classes="accent"
+                                                Command="{Binding LoadTrackFilesCommand}" />
+                                        <Button Grid.Column="1" Content="Clear Tracks"
+                                                IsEnabled="{Binding HasLoadedTracks}"
+                                                Command="{Binding ClearTracksCommand}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding TrackSummaryText}"
+                                                   FontSize="11.5" Opacity="0.78" VerticalAlignment="Center"
+                                                   TextWrapping="Wrap" />
+                                    </Grid>
+
+                                    <!-- GeoSetter Sync Options -->
+                                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                        <StackPanel Grid.Column="0" Spacing="2">
+                                            <TextBlock Text="Camera TZ (UTC ±h)" FontSize="11" Opacity="0.7" />
+                                            <NumericUpDown Minimum="-12" Maximum="14" Increment="0.5" FormatString="+0.##;-0.##;0"
+                                                           Value="{Binding SyncTimeZoneOffsetHours, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="2">
+                                            <TextBlock Text="Clock fine offset (sec)" FontSize="11" Opacity="0.7" />
+                                            <NumericUpDown Minimum="-86400" Maximum="86400" Increment="1"
+                                                           Value="{Binding SyncCameraClockOffsetSeconds, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Spacing="2">
+                                            <TextBlock Text="Max gap (minutes)" FontSize="11" Opacity="0.7" />
+                                            <NumericUpDown Minimum="1" Maximum="1440" Increment="5"
+                                                           IsEnabled="{Binding !SyncIgnoreMaxTimeGap}"
+                                                           Value="{Binding SyncMaxTimeGapMinutes, Mode=TwoWay}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <StackPanel Grid.Column="0" Spacing="2">
+                                            <TextBlock Text="Matching mode" FontSize="11" Opacity="0.7" />
+                                            <ComboBox HorizontalAlignment="Stretch"
+                                                      ItemsSource="{Binding SyncInterpolationModes}"
+                                                      SelectedItem="{Binding SelectedSyncInterpolationMode, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                            <CheckBox Content="Use EXIF timezone offset when present" FontSize="11.5"
+                                                      IsChecked="{Binding SyncUsePhotoOffsetWhenAvailable, Mode=TwoWay}" />
+                                            <CheckBox Content="Ignore max time gap" FontSize="11.5"
+                                                      IsChecked="{Binding SyncIgnoreMaxTimeGap, Mode=TwoWay}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <StackPanel Orientation="Horizontal" Spacing="16">
+                                        <CheckBox Content="Only files without GPS" FontSize="11.5"
+                                                  IsChecked="{Binding SyncOnlyFilesWithoutGps, Mode=TwoWay}" />
+                                        <CheckBox Content="Selected files only" FontSize="11.5"
+                                                  IsChecked="{Binding SyncSelectedFilesOnly, Mode=TwoWay}" />
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Content="Preview Match" Command="{Binding PreviewTrackSyncCommand}" />
+                                        <Button Content="Apply Sync to Files" Classes="accent"
+                                                Command="{Binding ApplyTrackSyncCommand}" />
+                                        <TextBlock Text="{Binding SyncPreviewSummary}" FontSize="11.5"
+                                                   Opacity="0.8" VerticalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <!-- Sync preview results list -->
+                                    <ListBox MaxHeight="145" Background="#0C64748B"
+                                             ItemsSource="{Binding SyncPreviewResults}"
+                                             IsVisible="{Binding !!SyncPreviewResults.Count}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate x:DataType="models:GpsSyncMatchResult">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="2 2">
+                                                    <TextBlock Grid.Column="0" Text="{Binding FileName}" FontSize="11.5"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Message}" FontSize="11" Opacity="0.75" />
+                                                    <TextBlock Grid.Column="2" FontSize="11" FontWeight="SemiBold"
+                                                               Text="{Binding Status}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+
+                        <!-- Tab 4: EXIF & Metadata Tags -->
+                        <TabItem Header="🏷 EXIF &amp; Tags">
+                            <ScrollViewer Padding="6 6 10 6">
+                                <StackPanel Spacing="10">
+                                    <!-- Date & Time shift -->
+                                    <TextBlock Text="Date &amp; Time" FontWeight="SemiBold" FontSize="12" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <TextBox Grid.Column="0" Text="{Binding EditDateTakenText, Mode=TwoWay}"
+                                                 PlaceholderText="YYYY-MM-DD HH:mm:ss" />
+                                        <Button Grid.Column="1" Content="Apply Date"
+                                                Command="{Binding ApplyDateTakenToSelectedCommand}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*,*,*,Auto" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="Shift:" VerticalAlignment="Center" FontSize="11.5" />
+                                        <NumericUpDown Grid.Column="1" Minimum="-999" Maximum="999" FormatString="0'h'"
+                                                       Value="{Binding TimeShiftHours, Mode=TwoWay}" />
+                                        <NumericUpDown Grid.Column="2" Minimum="-59" Maximum="59" FormatString="0'm'"
+                                                       Value="{Binding TimeShiftMinutes, Mode=TwoWay}" />
+                                        <NumericUpDown Grid.Column="3" Minimum="-59" Maximum="59" FormatString="0's'"
+                                                       Value="{Binding TimeShiftSeconds, Mode=TwoWay}" />
+                                        <Button Grid.Column="4" Content="Shift Dates"
+                                                Command="{Binding ApplyTimeShiftToSelectedCommand}" />
+                                    </Grid>
+
+                                    <!-- Descriptive EXIF/XMP/IPTC -->
+                                    <TextBlock Text="Descriptive metadata" FontWeight="SemiBold" FontSize="12" Margin="0 4 0 0" />
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <TextBox Grid.Column="0" Text="{Binding EditTitle, Mode=TwoWay}" PlaceholderText="Title" />
+                                        <TextBox Grid.Column="1" Text="{Binding EditArtist, Mode=TwoWay}" PlaceholderText="Author / Artist" />
+                                    </Grid>
+                                    <TextBox Text="{Binding EditDescription, Mode=TwoWay}" PlaceholderText="Description / Caption" />
+                                    <Grid ColumnDefinitions="*,*,0.6*" ColumnSpacing="8">
+                                        <TextBox Grid.Column="0" Text="{Binding EditCopyright, Mode=TwoWay}" PlaceholderText="Copyright" />
+                                        <TextBox Grid.Column="1" Text="{Binding EditKeywords, Mode=TwoWay}" PlaceholderText="Keywords (comma-separated)" />
+                                        <NumericUpDown Grid.Column="2" Minimum="0" Maximum="5" Value="{Binding EditRating, Mode=TwoWay}"
+                                                       ToolTip.Tip="Star rating (0–5)" />
+                                    </Grid>
+                                    <Button Content="Apply EXIF / XMP Metadata" HorizontalAlignment="Left"
+                                            Command="{Binding ApplyDescriptiveToSelectedCommand}" />
+
+                                    <!-- Custom ExifTool Tag -->
+                                    <TextBlock Text="Custom ExifTool tag" FontWeight="SemiBold" FontSize="12" Margin="0 4 0 0" />
+                                    <Grid ColumnDefinitions="*,1.4*,Auto" ColumnSpacing="6">
+                                        <TextBox Grid.Column="0" Text="{Binding CustomTagName, Mode=TwoWay}" PlaceholderText="e.g. EXIF:UserComment" />
+                                        <TextBox Grid.Column="1" Text="{Binding CustomTagValue, Mode=TwoWay}" PlaceholderText="Value (leave blank to clear)" />
+                                        <Button Grid.Column="2" Content="Stage Tag" Command="{Binding AddCustomTagToSelectedCommand}" />
+                                    </Grid>
+
+                                    <!-- Searchable raw tags table -->
+                                    <TextBlock Text="All tags on active file" FontWeight="SemiBold" FontSize="12" Margin="0 4 0 0" />
+                                    <TextBox Text="{Binding TagSearchQuery, Mode=TwoWay}" PlaceholderText="Filter tags (e.g. GPS, Date, Model, QuickTime…)" />
+                                    <ListBox MaxHeight="160" Background="#0C64748B"
+                                             ItemsSource="{Binding FilteredActiveTags}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate x:DataType="models:ExifTagEntry">
+                                                <Grid ColumnDefinitions="90,140,*" ColumnSpacing="6" Margin="2 1">
+                                                    <TextBlock Grid.Column="0" Text="{Binding Group}" FontSize="10.5" Opacity="0.6" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Value}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+
+                        <!-- Tab 5: Preview & Summary -->
+                        <TabItem Header="🖼 Preview">
+                            <Grid ColumnDefinitions="1.1*,1*" ColumnSpacing="12" Margin="8"
+                                  IsVisible="{Binding HasActiveItem}">
+                                <Border Grid.Column="0" CornerRadius="8" Background="#1464748B" ClipToBounds="True">
+                                    <Panel>
+                                        <Image Source="{Binding ActivePreviewBitmap}" Stretch="Uniform"
+                                               IsVisible="{Binding ActivePreviewBitmap, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6"
+                                                    IsVisible="{Binding ActivePreviewBitmap, Converter={x:Static ObjectConverters.IsNull}}">
+                                            <TextBlock Text="🎬" FontSize="40" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding ActiveItem.MediaBadge}" FontWeight="Bold" HorizontalAlignment="Center" Opacity="0.7" />
+                                        </StackPanel>
+                                    </Panel>
+                                </Border>
+                                <ScrollViewer Grid.Column="1">
+                                    <StackPanel Spacing="5">
+                                        <TextBlock Text="{Binding ActiveItem.FileName}" FontWeight="Bold" FontSize="14" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding ActiveItem.DateTakenDisplay, StringFormat='Date: {0}'}" FontSize="12" />
+                                        <TextBlock Text="{Binding ActiveItem.CoordinatesDisplay, StringFormat='GPS: {0}'}" FontSize="12" />
+                                        <TextBlock Text="{Binding ActiveItem.AltitudeDisplay, StringFormat='Altitude: {0}'}" FontSize="12" />
+                                        <TextBlock Text="{Binding ActiveItem.LocationSummary, StringFormat='Location: {0}'}" FontSize="12"
+                                                   IsVisible="{Binding !!ActiveItem.LocationSummary}" />
+                                        <TextBlock Text="{Binding ActiveItem.CameraSummary, StringFormat='Camera: {0}'}" FontSize="12"
+                                                   IsVisible="{Binding !!ActiveItem.CameraSummary}" />
+                                        <TextBlock Text="{Binding ActiveItem.LensModel, StringFormat='Lens: {0}'}" FontSize="12"
+                                                   IsVisible="{Binding !!ActiveItem.LensModel}" />
+                                        <TextBlock Text="{Binding ActiveItem.ExposureSummary, StringFormat='Exposure: {0}'}" FontSize="12"
+                                                   IsVisible="{Binding !!ActiveItem.ExposureSummary}" />
+                                        <TextBlock Text="{Binding ActiveItem.Dimensions, StringFormat='Dimensions: {0}'}" FontSize="12"
+                                                   IsVisible="{Binding !!ActiveItem.Dimensions}" />
+                                        <TextBlock Text="{Binding ActiveItem.FileSizeDisplay, StringFormat='Size: {0}'}" FontSize="12" />
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+                        </TabItem>
+
+                    </TabControl>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ── Row 3: Status bar & progress ────────────────────────────── -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <TextBlock Grid.Column="0" Text="{Binding StatusMessage}"
+                       FontSize="12" Opacity="0.8" TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="Center" />
+            <ProgressBar Grid.Column="1" Width="180" Height="6" Minimum="0" Maximum="100"
+                         Value="{Binding SaveProgress}"
+                         IsVisible="{Binding IsSaving}"
+                         VerticalAlignment="Center" />
+        </Grid>
+    </Grid>
+</UserControl>

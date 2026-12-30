@@ -37,45 +37,58 @@
 
                 <TabItem Header="Home">
                     <Grid>
-                        <StackPanel Margin="36" Spacing="24" MaxWidth="900"
+                        <StackPanel Margin="36" Spacing="20" MaxWidth="940"
                                     HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="20">
-                                <Button Grid.Column="0" Classes="moduleCard"
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="20">
+                                <Button Grid.Column="0" Grid.Row="0" Classes="moduleCard"
                                         Command="{Binding ShowImagesCommand}">
-                                    <StackPanel Spacing="12">
-                                        <TextBlock Text="📷" FontSize="42" />
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Text="📷" FontSize="38" />
                                         <TextBlock Text="Images" FontSize="22" FontWeight="Bold" />
                                         <TextBlock Text="Rename photo collections from dates and EXIF metadata, with a preview before applying changes."
                                                    TextWrapping="Wrap" Opacity="0.7" />
                                         <TextBlock Text="OPEN IMAGE WORKSPACE  →"
                                                    Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                                   FontWeight="SemiBold" Margin="0 8 0 0" />
+                                                   FontWeight="SemiBold" Margin="0 6 0 0" />
                                     </StackPanel>
                                 </Button>
 
-                                <Button Grid.Column="2" Classes="moduleCard"
-                                        Command="{Binding ShowSlideTuneCommand}">
-                                    <StackPanel Spacing="12">
-                                        <TextBlock Text="▶" FontSize="42" />
-                                        <TextBlock Text="SlideTune" FontSize="22" FontWeight="Bold" />
-                                        <TextBlock Text="Create MP4 slideshows from photos, with music and customizable backgrounds."
+                                <Button Grid.Column="1" Grid.Row="0" Classes="moduleCard"
+                                        Command="{Binding ShowExifGpsCommand}">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Text="📍" FontSize="38" />
+                                        <TextBlock Text="EXIF &amp; GPS" FontSize="22" FontWeight="Bold" />
+                                        <TextBlock Text="Edit GPS coordinates and EXIF metadata on photos &amp; videos, reuse favorite places, and sync GPX/KML/NMEA tracks."
                                                    TextWrapping="Wrap" Opacity="0.7" />
-                                        <TextBlock Text="OPEN SLIDETUNE  →"
+                                        <TextBlock Text="OPEN EXIF &amp; GPS WORKSPACE  →"
                                                    Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                                   FontWeight="SemiBold" Margin="0 8 0 0" />
+                                                   FontWeight="SemiBold" Margin="0 6 0 0" />
                                     </StackPanel>
                                 </Button>
 
-                                <Button Grid.Column="1" Classes="moduleCard"
+                                <Button Grid.Column="0" Grid.Row="1" Classes="moduleCard"
                                         Command="{Binding ShowVideosCommand}">
-                                    <StackPanel Spacing="12">
-                                        <TextBlock Text="🎬" FontSize="42" />
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Text="🎬" FontSize="38" />
                                         <TextBlock Text="Videos" FontSize="22" FontWeight="Bold" />
                                         <TextBlock Text="Compress one video or a complete folder using presets adapted to quality, size and sharing."
                                                    TextWrapping="Wrap" Opacity="0.7" />
                                         <TextBlock Text="OPEN VIDEO WORKSPACE  →"
                                                    Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                                   FontWeight="SemiBold" Margin="0 8 0 0" />
+                                                   FontWeight="SemiBold" Margin="0 6 0 0" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Grid.Column="1" Grid.Row="1" Classes="moduleCard"
+                                        Command="{Binding ShowSlideTuneCommand}">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Text="▶" FontSize="38" />
+                                        <TextBlock Text="SlideTune" FontSize="22" FontWeight="Bold" />
+                                        <TextBlock Text="Create MP4 slideshows from photos, with music and customizable backgrounds."
+                                                   TextWrapping="Wrap" Opacity="0.7" />
+                                        <TextBlock Text="OPEN SLIDETUNE  →"
+                                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                                   FontWeight="SemiBold" Margin="0 6 0 0" />
                                     </StackPanel>
                                 </Button>
                             </Grid>
@@ -84,7 +97,7 @@
                                 <Grid ColumnDefinitions="*,Auto">
                                     <StackPanel>
                                         <TextBlock Text="Application settings" FontWeight="SemiBold" />
-                                        <TextBlock Text="Configure FFmpeg and the video output folder."
+                                        <TextBlock Text="Configure FFmpeg, ExifTool (manifest &amp; cache), and output preferences."
                                                    Opacity="0.65" FontSize="12" />
                                     </StackPanel>
                                     <Button Grid.Column="1" Content="OPEN SETTINGS"
@@ -234,7 +247,12 @@
                     </Grid>
                 </TabItem>
 
-                <!-- Tab 2 : Video Compressor (visible only when feature is enabled + ffmpeg is configured) -->
+                <!-- Tab 2 : EXIF & GPS Editor (GeoSetter-inspired) -->
+                <TabItem Header="📍  EXIF &amp; GPS">
+                    <views:ExifGpsEditorView DataContext="{Binding ExifGpsEditor}" />
+                </TabItem>
+
+                <!-- Tab 3 : Video Compressor -->
                 <TabItem Header="🎬  Videos">
                     <views:VideoCompressorView DataContext="{Binding VideoCompressor}" />
                 </TabItem>
@@ -243,10 +261,81 @@
                     <views:SlideshowView DataContext="{Binding SlideTune}" />
                 </TabItem>
 
-                <!-- Tab 4 : Settings -->
+                <!-- Tab 5 : Settings -->
                 <TabItem Header="⚙  Settings">
                     <ScrollViewer Padding="10">
-                        <StackPanel Spacing="20" MaxWidth="600">
+                        <StackPanel Spacing="24" MaxWidth="680">
+
+                            <!-- ── EXIF & GPS (ExifTool) ──────────────────── -->
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="EXIF &amp; GPS Metadata (ExifTool)"
+                                           FontWeight="ExtraBold" FontSize="16" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.7"
+                                           Text="ExifTool is used to write EXIF, XMP, IPTC, and GPS tags to photos and videos. Binaries are never committed to Git; downloads follow the reproducible SHA-256 manifest and are cached locally." />
+
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="0 4 0 0">
+                                    <TextBlock Grid.Column="0"
+                                               Text="exiftool path:"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center"
+                                               Margin="0 0 10 0" />
+                                    <TextBox Grid.Column="1"
+                                             Text="{Binding Settings.ExifToolPath, Mode=TwoWay}"
+                                             PlaceholderText="Path to exiftool / exiftool.exe…"
+                                             VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2"
+                                               Margin="8 0 0 0"
+                                               VerticalAlignment="Center"
+                                               FontSize="18"
+                                               IsVisible="{Binding Settings.IsExifToolConfigured}"
+                                               Text="✓" Foreground="Green"
+                                               ToolTip.Tip="ExifTool found" />
+                                    <TextBlock Grid.Column="2"
+                                               Margin="8 0 0 0"
+                                               VerticalAlignment="Center"
+                                               FontSize="18"
+                                               IsVisible="{Binding !Settings.IsExifToolConfigured}"
+                                               Text="✗" Foreground="OrangeRed"
+                                               ToolTip.Tip="Path not set or executable not found" />
+                                    <Button Grid.Column="3"
+                                            Margin="6 0 0 0"
+                                            Content="Browse…"
+                                            Command="{Binding Settings.BrowseExifToolCommand}" />
+                                    <Button Grid.Column="4"
+                                            Margin="6 0 0 0"
+                                            Content="Detect"
+                                            ToolTip.Tip="Detect cached or system ExifTool"
+                                            Command="{Binding Settings.DetectExifToolCommand}" />
+                                </Grid>
+
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Content="{Binding Settings.ExifToolManifestVersion, StringFormat='Download ExifTool {0} (manifest)'}"
+                                                Classes="accent"
+                                                Command="{Binding Settings.DownloadExifToolCommand}" />
+                                        <TextBlock Text="{Binding Settings.ExifToolPlatformDescription}"
+                                                   VerticalAlignment="Center" Opacity="0.7" FontSize="12" />
+                                    </StackPanel>
+                                    <ProgressBar Minimum="0" Maximum="100"
+                                                 Value="{Binding Settings.ExifToolDownloadProgress}"
+                                                 IsVisible="{Binding Settings.IsDownloadingExifTool}"
+                                                 Height="6" />
+                                    <TextBlock Text="{Binding Settings.ExifToolDownloadStatus}"
+                                               IsVisible="{Binding !!Settings.ExifToolDownloadStatus}"
+                                               TextWrapping="Wrap" Opacity="0.75" />
+                                    <TextBlock Text="{Binding Settings.ExifToolCacheDirectory, StringFormat='Cache directory: {0}'}"
+                                               TextWrapping="Wrap" Opacity="0.6" FontSize="11.5" FontStyle="Italic" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="4" Margin="0 4 0 0">
+                                    <CheckBox Content="Preserve original file modification timestamp (-P)"
+                                              IsChecked="{Binding Settings.ExifToolPreserveModifyDate, Mode=TwoWay}" />
+                                    <CheckBox Content="Create backup files (_original) before modifying metadata"
+                                              IsChecked="{Binding Settings.ExifToolCreateBackups, Mode=TwoWay}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <Separator />
 
                             <!-- ── Video Compression ──────────────────────── -->
                             <StackPanel Spacing="10">

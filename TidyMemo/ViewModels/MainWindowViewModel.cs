@@ -50,9 +50,10 @@ public class MainWindowViewModel : ViewModelBase
         ShowExifExplorerCommand = new AsyncRelayCommand(OpenExifMetadataDialog);
         ShowHomeCommand = new RelayCommand(() => SelectedModuleIndex = 0);
         ShowImagesCommand = new RelayCommand(() => SelectedModuleIndex = 1);
-        ShowVideosCommand = new RelayCommand(() => SelectedModuleIndex = 2);
-        ShowSlideTuneCommand = new RelayCommand(() => SelectedModuleIndex = 3);
-        ShowSettingsCommand = new RelayCommand(() => SelectedModuleIndex = 4);
+        ShowExifGpsCommand = new RelayCommand(() => SelectedModuleIndex = 2);
+        ShowVideosCommand = new RelayCommand(() => SelectedModuleIndex = 3);
+        ShowSlideTuneCommand = new RelayCommand(() => SelectedModuleIndex = 4);
+        ShowSettingsCommand = new RelayCommand(() => SelectedModuleIndex = 5);
         _exifService = new ExifService();
         RenamerDateTypes = new ObservableCollection<RenamerDateType>
         {
@@ -63,13 +64,21 @@ public class MainWindowViewModel : ViewModelBase
         SelectedRenamerDateType = RenamerDateTypes[1];
 
         var settingsService = new SettingsService();
-        Settings = new SettingsViewModel(settingsService, dialogService, new FfmpegDownloadService());
+        Settings = new SettingsViewModel(settingsService, dialogService, new FfmpegDownloadService(), new ExifToolDownloadService());
+        ExifGpsEditor = new ExifGpsEditorViewModel(
+            new ExifToolService(),
+            dialogService,
+            Settings,
+            new FavoriteGpsStore(),
+            new GpsTrackParser(),
+            new GpsTrackSynchronizer(),
+            () => SelectedModuleIndex = 5);
         VideoCompressor = new VideoCompressorViewModel(
             new VideoCompressorService(), dialogService, Settings,
-            () => SelectedModuleIndex = 4);
+            () => SelectedModuleIndex = 5);
         SlideTune = new SlideshowViewModel(
             new SlideshowService(), _exifService, dialogService, Settings,
-            () => SelectedModuleIndex = 4);
+            () => SelectedModuleIndex = 5);
     }
 
     #region Commands
@@ -86,6 +95,7 @@ public class MainWindowViewModel : ViewModelBase
     public ICommand ClearImagesCommand { get; }
     public ICommand ShowHomeCommand { get; }
     public ICommand ShowImagesCommand { get; }
+    public ICommand ShowExifGpsCommand { get; }
     public ICommand ShowVideosCommand { get; }
     public ICommand ShowSlideTuneCommand { get; }
     public ICommand ShowSettingsCommand { get; }
@@ -93,6 +103,7 @@ public class MainWindowViewModel : ViewModelBase
 
     #region Properties
     public SettingsViewModel Settings { get; }
+    public ExifGpsEditorViewModel ExifGpsEditor { get; }
     public VideoCompressorViewModel VideoCompressor { get; }
     public SlideshowViewModel SlideTune { get; }
 
