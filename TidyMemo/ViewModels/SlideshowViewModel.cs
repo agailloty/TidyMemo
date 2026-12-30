@@ -128,7 +128,7 @@ public partial class SlideshowViewModel : ViewModelBase
 
     public string SelectedSlidePositionText => SelectedSlide is null
         ? $"0 / {Images.Count}"
-        : $"Diapositive {SelectedSlide.Position} / {Images.Count}";
+        : LocalizationService.Instance.Format("Slide.Position", SelectedSlide.Position, Images.Count);
 
     public string SelectedSlideTimecodeText
     {
@@ -141,19 +141,19 @@ public partial class SlideshowViewModel : ViewModelBase
         }
     }
 
-    public string MonitorResolutionBadge => $"{SelectedResolution.Width} × {SelectedResolution.Height} · {FrameRate} fps";
+    public string MonitorResolutionBadge => $"{SelectedResolution.Width} x {SelectedResolution.Height} · {FrameRate} fps";
     public string ActiveMotionBadge => IsMotionEnabled
-        ? (IsFixedMotion ? SelectedMotion.DisplayName : $"Mouvement aléatoire ({SelectedMotionIntensity})")
-        : "Statique";
+        ? (IsFixedMotion ? SelectedMotion.DisplayName : LocalizationService.Instance.Format("Slide.MotionRandom", SelectedMotionIntensity))
+        : LocalizationService.Instance.Get("Slide.MotionStatic");
     public string TransitionBadgeText => IsTransitionEnabled
         ? $"{SelectedTransition.DisplayName} {TransitionDuration:0.0}s"
-        : "Coupe franche";
+        : LocalizationService.Instance.Get("Slide.TransitionCut");
     public string AudioTrackLabel => string.IsNullOrWhiteSpace(AudioFile)
-        ? "Aucune piste audio (cliquez sur Audio dans l'Inspecteur)"
-        : $"{Path.GetFileName(AudioFile)} · Vol {(int)Math.Round(Volume * 100)}%";
+        ? LocalizationService.Instance.Get("Slide.AudioNone")
+        : LocalizationService.Instance.Format("Slide.AudioTrack", Path.GetFileName(AudioFile), (int)Math.Round(Volume * 100));
     public bool HasAudioTrack => !string.IsNullOrWhiteSpace(AudioFile);
     public string OutputFileNameDisplay => string.IsNullOrWhiteSpace(OutputFile)
-        ? "Sortie non définie…"
+        ? LocalizationService.Instance.Get("Slide.OutputUnset")
         : Path.GetFileName(OutputFile);
 
     private double ComputeTotalSeconds()
@@ -176,10 +176,8 @@ public partial class SlideshowViewModel : ViewModelBase
     {
         get
         {
-            var seconds = Images.Count * ImageDuration;
-            if (IsTransitionEnabled && Images.Count > 1 && TransitionDuration < ImageDuration)
-                seconds -= (Images.Count - 1) * TransitionDuration;
-            return $"{Images.Count} image(s) - approximately {TimeSpan.FromSeconds(Math.Max(0, seconds)):hh\\:mm\\:ss}";
+            var seconds = ComputeTotalSeconds();
+            return LocalizationService.Instance.Format("Slide.ImageCount", Images.Count, TimeSpan.FromSeconds(seconds).ToString(@"hh\:mm\:ss"));
         }
     }
     public bool IsFfmpegConfigured => _settings.IsFfmpegConfigured;
@@ -237,6 +235,15 @@ public partial class SlideshowViewModel : ViewModelBase
         SelectLastSlideCommand = new RelayCommand(() => { if (Images.Count > 0) SelectedSlide = Images[^1]; });
         Images.CollectionChanged += (_, _) => { RefreshCollectionState(); MarkDirty(); };
         _settings.PropertyChanged += SettingsChanged;
+        LocalizationService.Instance.LanguageChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(ImageCountText));
+            OnPropertyChanged(nameof(SelectedSlidePositionText));
+            OnPropertyChanged(nameof(ActiveMotionBadge));
+            OnPropertyChanged(nameof(TransitionBadgeText));
+            OnPropertyChanged(nameof(AudioTrackLabel));
+            OnPropertyChanged(nameof(OutputFileNameDisplay));
+        };
         PropertyChanged += (_, args) =>
         {
             if (args.PropertyName is not (nameof(IsDirty) or nameof(ProjectTitle) or nameof(ProjectPath)

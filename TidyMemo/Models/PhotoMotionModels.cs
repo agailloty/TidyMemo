@@ -26,7 +26,7 @@ public sealed record PhotoMotionDefinition(
     bool IsSoft = false,
     bool IsKenBurns = false)
 {
-    public string DisplayLabel => $"{Category} — {DisplayName}";
+    public string DisplayLabel => $"{Category}: {DisplayName}";
     public override string ToString() => DisplayLabel;
 }
 
@@ -65,10 +65,10 @@ public static class PhotoMotionCatalog
         M("kb-out-right", "Zoom Out + Right", "Ken Burns", "Zooms out while moving right.", 1.12, 1, .2, .5, .8, .5, true, true),
         M("kb-out-up", "Zoom Out + Up", "Ken Burns", "Zooms out while moving upward.", 1.12, 1, .5, .8, .5, .2, true, true),
         M("kb-out-down", "Zoom Out + Down", "Ken Burns", "Zooms out while moving downward.", 1.12, 1, .5, .2, .5, .8, true, true),
-        M("kb-in-tl-br", "Zoom In — Top Left to Bottom Right", "Ken Burns", "Diagonal Ken Burns move.", 1, 1.12, .15, .15, .85, .85, false, true),
-        M("kb-in-tr-bl", "Zoom In — Top Right to Bottom Left", "Ken Burns", "Diagonal Ken Burns move.", 1, 1.12, .85, .15, .15, .85, false, true),
-        M("kb-out-bl-tr", "Zoom Out — Bottom Left to Top Right", "Ken Burns", "Diagonal Ken Burns move.", 1.12, 1, .15, .85, .85, .15, false, true),
-        M("kb-out-br-tl", "Zoom Out — Bottom Right to Top Left", "Ken Burns", "Diagonal Ken Burns move.", 1.12, 1, .85, .85, .15, .15, false, true),
+        M("kb-in-tl-br", "Zoom In: Top Left to Bottom Right", "Ken Burns", "Diagonal Ken Burns move.", 1, 1.12, .15, .15, .85, .85, false, true),
+        M("kb-in-tr-bl", "Zoom In: Top Right to Bottom Left", "Ken Burns", "Diagonal Ken Burns move.", 1, 1.12, .85, .15, .15, .85, false, true),
+        M("kb-out-bl-tr", "Zoom Out: Bottom Left to Top Right", "Ken Burns", "Diagonal Ken Burns move.", 1.12, 1, .15, .85, .85, .15, false, true),
+        M("kb-out-br-tl", "Zoom Out: Bottom Right to Top Left", "Ken Burns", "Diagonal Ken Burns move.", 1.12, 1, .85, .85, .15, .15, false, true),
         M("drift-left", "Drift Left", "Subtle", "A very small movement to the left.", 1.06, 1.06, .65, .5, .35, .5, true),
         M("drift-right", "Drift Right", "Subtle", "A very small movement to the right.", 1.06, 1.06, .35, .5, .65, .5, true),
         M("drift-up", "Drift Up", "Subtle", "A very small upward movement.", 1.06, 1.06, .5, .65, .5, .35, true),

@@ -2,6 +2,7 @@ namespace TidyMemo.Models;
 
 public class AppSettings
 {
+    public string Language { get; set; } = "auto";
     public string ThemeVariant { get; set; } = "Dark";
     public string FfmpegPath { get; set; } = string.Empty;
     public string ExifToolPath { get; set; } = string.Empty;

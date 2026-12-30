@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
@@ -18,6 +19,12 @@ public partial class SettingsViewModel : ViewModelBase
     private readonly AppSettings _appSettings;
     private readonly FfmpegDownloadService _ffmpegDownloadService;
     private readonly ExifToolDownloadService _exifToolDownloadService;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAutoLanguage))]
+    [NotifyPropertyChangedFor(nameof(IsFrenchLanguage))]
+    [NotifyPropertyChangedFor(nameof(IsEnglishLanguage))]
+    private string _language = "auto";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDarkTheme))]
@@ -68,6 +75,11 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _ffmpegDownloadStatus = string.Empty;
 
+    public bool IsAutoLanguage => string.Equals(Language, "auto", StringComparison.OrdinalIgnoreCase);
+    public bool IsFrenchLanguage => string.Equals(Language, "fr", StringComparison.OrdinalIgnoreCase);
+    public bool IsEnglishLanguage => string.Equals(Language, "en", StringComparison.OrdinalIgnoreCase);
+    public IReadOnlyList<LanguageOption> SupportedLanguages => LocalizationService.Instance.SupportedLanguages;
+
     public bool IsDarkTheme => !string.Equals(ThemeVariant, "Light", StringComparison.OrdinalIgnoreCase);
     public bool IsLightTheme => string.Equals(ThemeVariant, "Light", StringComparison.OrdinalIgnoreCase);
 
@@ -80,12 +92,12 @@ public partial class SettingsViewModel : ViewModelBase
     public bool IsVideoTabVisible => IsVideoCompressionEnabled && IsFfmpegConfigured;
 
     public string FfmpegConfigurationMessage => string.IsNullOrWhiteSpace(FfmpegPath)
-        ? "No FFmpeg executable has been configured yet."
-        : "The configured FFmpeg executable could not be found. Select another file or download it again.";
+        ? LocalizationService.Instance.Get("Settings.FfmpegMissing")
+        : LocalizationService.Instance.Get("Settings.FfmpegNotFound");
 
     public string ExifToolConfigurationMessage => string.IsNullOrWhiteSpace(ExifToolPath)
-        ? "ExifTool is required to write EXIF/GPS metadata and read video tags. Download the verified release from the manifest or select an existing binary."
-        : "The configured ExifTool executable could not be found. Select another file or download it from the manifest.";
+        ? LocalizationService.Instance.Get("Settings.ExifToolMissing")
+        : LocalizationService.Instance.Get("Settings.ExifToolNotFound");
 
     public string DetectedPlatform => _ffmpegDownloadService.PlatformDescription;
     public string ExifToolPlatformDescription => _exifToolDownloadService.PlatformDescription;
@@ -114,6 +126,7 @@ public partial class SettingsViewModel : ViewModelBase
         _exifToolDownloadService = exifToolDownloadService ?? new ExifToolDownloadService();
 
         // Assign backing fields directly to avoid triggering Save() during init
+        _language = string.IsNullOrWhiteSpace(_appSettings.Language) ? "auto" : _appSettings.Language;
         _themeVariant = string.IsNullOrWhiteSpace(_appSettings.ThemeVariant) ? "Dark" : _appSettings.ThemeVariant;
         _ffmpegPath = _appSettings.FfmpegPath;
         _exifToolPath = _appSettings.ExifToolPath;
@@ -122,6 +135,12 @@ public partial class SettingsViewModel : ViewModelBase
         _outputSubfolderName = _appSettings.OutputSubfolderName;
         _isVideoCompressionEnabled = _appSettings.IsVideoCompressionEnabled;
         ApplyThemeVariant();
+        LocalizationService.Instance.LanguageChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(FfmpegConfigurationMessage));
+            OnPropertyChanged(nameof(ExifToolConfigurationMessage));
+            OnPropertyChanged(nameof(SupportedLanguages));
+        };
 
         // Auto-discover cached or system exiftool if not yet configured
         if (string.IsNullOrWhiteSpace(_exifToolPath) || !File.Exists(_exifToolPath))
@@ -200,6 +219,19 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
+    partial void OnLanguageChanged(string value)
+    {
+        LocalizationService.Instance.ApplyLanguage(value);
+        PersistSettings();
+    }
+
+    [RelayCommand]
+    private void SetLanguage(string? code)
+    {
+        if (!string.IsNullOrWhiteSpace(code))
+            Language = code;
+    }
+
     partial void OnThemeVariantChanged(string value)
     {
         ApplyThemeVariant();
@@ -268,6 +300,7 @@ public partial class SettingsViewModel : ViewModelBase
 
     private void PersistSettings()
     {
+        _appSettings.Language = Language;
         _appSettings.ThemeVariant = ThemeVariant;
         _appSettings.FfmpegPath = FfmpegPath;
         _appSettings.ExifToolPath = ExifToolPath;

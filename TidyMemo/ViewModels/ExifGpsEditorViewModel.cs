@@ -130,7 +130,7 @@ public partial class ExifGpsEditorViewModel : ViewModelBase
     [ObservableProperty] private bool _syncIgnoreMaxTimeGap;
     [ObservableProperty] private bool _syncOnlyFilesWithoutGps;
     [ObservableProperty] private bool _syncSelectedFilesOnly;
-    [ObservableProperty] private string _trackSummaryText = "No GPS track loaded. Load a .gpx, .kml or .nmea file to synchronize.";
+    [ObservableProperty] private string _trackSummaryText = LocalizationService.Instance.Get("Exif.TrackInitial");
     [ObservableProperty] private string _syncPreviewSummary = string.Empty;
 
     // ── EXIF & Tags Inspector Fields ─────────────────────────────────────
@@ -179,7 +179,7 @@ public partial class ExifGpsEditorViewModel : ViewModelBase
 
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private double _saveProgress;
-    [ObservableProperty] private string _statusMessage = "Add a folder or photo/video files to start inspecting and editing EXIF & GPS data.";
+    [ObservableProperty] private string _statusMessage = LocalizationService.Instance.Get("Exif.StatusInitial");
 
     public event EventHandler<IReadOnlyList<(double Latitude, double Longitude)>>? FitBoundsRequested;
 
@@ -210,6 +210,14 @@ public partial class ExifGpsEditorViewModel : ViewModelBase
         };
 
         LoadFavoritesFromStore();
+        LocalizationService.Instance.LanguageChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(SaveButtonText));
+            OnPropertyChanged(nameof(TargetCountText));
+            OnPropertyChanged(nameof(TargetMarkerDisplay));
+            if (LoadedTracks.Count == 0) TrackSummaryText = LocalizationService.Instance.Get("Exif.TrackInitial");
+            if (TotalCount == 0) StatusMessage = LocalizationService.Instance.Get("Exif.StatusInitial");
+        };
     }
 
     public bool IsExifToolConfigured => Settings.IsExifToolConfigured;
@@ -221,7 +229,9 @@ public partial class ExifGpsEditorViewModel : ViewModelBase
     public bool HasLoadedTracks => LoadedTracks.Count > 0;
     public bool CanPasteGps => _copiedGps != null;
 
-    public string SaveButtonText => ModifiedCount > 0 ? $"Enregistrer ({ModifiedCount})" : "Enregistrer";
+    public string SaveButtonText => ModifiedCount > 0
+        ? LocalizationService.Instance.Format("Exif.SaveBtnCount", ModifiedCount)
+        : LocalizationService.Instance.Get("Exif.SaveBtn");
 
     [RelayCommand]
     private void SelectInspectorTab(string? tab)
@@ -264,14 +274,16 @@ public partial class ExifGpsEditorViewModel : ViewModelBase
         {
             var targets = GetTargetItems();
             return targets.Count == 0
-                ? "No target selected"
-                : targets.Count == 1 ? $"Target: {targets[0].FileName}" : $"Targets: {targets.Count} files";
+                ? LocalizationService.Instance.Get("Exif.TargetNone")
+                : targets.Count == 1
+                    ? LocalizationService.Instance.Format("Exif.TargetSingle", targets[0].FileName)
+                    : LocalizationService.Instance.Format("Exif.TargetMulti", targets.Count);
         }
     }
 
     public string TargetMarkerDisplay => HasTargetMarker
         ? new GpsCoordinate(TargetLatitude!.Value, TargetLongitude!.Value).FormatDecimal()
-        : "Click map to place marker";
+        : LocalizationService.Instance.Get("Exif.ClickMap");
 
     public string EditDmsPreview
     {

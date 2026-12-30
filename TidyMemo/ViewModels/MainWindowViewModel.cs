@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
@@ -43,7 +45,10 @@ public class MainWindowViewModel : ViewModelBase
     private bool _isPreferencesOpen;
     private int _preferencesSectionIndex = 1; // Engines by default
     private bool _isAboutOpen;
-    private string _globalStatusMessage = "Prêt";
+    private string _globalStatusMessage = LocalizationService.Instance.Get("Status.Ready");
+
+    public LocalizationService Loc => LocalizationService.Instance;
+    public bool ShowInWindowMenuBar => !OperatingSystem.IsMacOS();
 
     public event EventHandler<string>? CopyTextRequested;
     public event EventHandler? QuitRequested;
@@ -59,13 +64,10 @@ public class MainWindowViewModel : ViewModelBase
         BuiltInRenamerPatterns = _renamerService.GetBuiltInRenamerPatterns().AsReadOnly();
         SelectedDateRenamerPattern = BuiltInRenamerPatterns.First();
 
-        RenamerDateTypes = new ObservableCollection<RenamerDateType>
-        {
-            new("Date de création", DateType.Creation),
-            new("Date de prise de vue (EXIF)", DateType.PhotoTaken),
-            new("Date de modification", DateType.Modification),
-        };
+        RenamerDateTypes = new ObservableCollection<RenamerDateType>(BuildRenamerDateTypes());
         SelectedRenamerDateType = RenamerDateTypes[1];
+
+        LocalizationService.Instance.LanguageChanged += (_, _) => OnLanguageChanged();
 
         var settingsService = new SettingsService();
         Settings = new SettingsViewModel(settingsService, dialogService, new FfmpegDownloadService(), new ExifToolDownloadService());
@@ -124,6 +126,8 @@ public class MainWindowViewModel : ViewModelBase
         ClosePreferencesCommand = new RelayCommand(() => IsPreferencesOpen = false);
         ShowAboutCommand = new RelayCommand(() => IsAboutOpen = true);
         CloseAboutCommand = new RelayCommand(() => IsAboutOpen = false);
+        OpenWebsiteCommand = new RelayCommand(() => OpenExternalUrl("https://gailloty.net"));
+        OpenGitHubCommand = new RelayCommand(() => OpenExternalUrl("https://github.com/agailloty/TidyMemo"));
         QuitCommand = new RelayCommand(() => QuitRequested?.Invoke(this, EventArgs.Empty));
 
         // Contextual real menu commands
@@ -168,6 +172,8 @@ public class MainWindowViewModel : ViewModelBase
     public ICommand ClosePreferencesCommand { get; }
     public ICommand ShowAboutCommand { get; }
     public ICommand CloseAboutCommand { get; }
+    public ICommand OpenWebsiteCommand { get; }
+    public ICommand OpenGitHubCommand { get; }
     public ICommand QuitCommand { get; }
     public ICommand FileAddFolderCommand { get; }
     public ICommand FileAddFilesCommand { get; }
@@ -214,11 +220,13 @@ public class MainWindowViewModel : ViewModelBase
 
     public string WindowTitle => SelectedModuleIndex switch
     {
-        0 => "TidyMemo — Accueil",
-        1 => "TidyMemo — Médias & Renommage",
-        2 => "TidyMemo — EXIF & GPS",
-        3 => "TidyMemo — Vidéos",
-        4 => SlideTune.IsProjectOpen ? $"TidyMemo — SlideTune — {SlideTune.ProjectTitle}" : "TidyMemo — SlideTune",
+        0 => Loc.Get("Window.Title.Home"),
+        1 => Loc.Get("Window.Title.Images"),
+        2 => Loc.Get("Window.Title.ExifGps"),
+        3 => Loc.Get("Window.Title.Videos"),
+        4 => SlideTune.IsProjectOpen
+            ? Loc.Format("Window.Title.SlideTuneProject", SlideTune.ProjectTitle)
+            : Loc.Get("Window.Title.SlideTune"),
         _ => "TidyMemo"
     };
 
@@ -280,6 +288,20 @@ public class MainWindowViewModel : ViewModelBase
     public bool IsPrefShortcuts => PreferencesSectionIndex == 3;
     public bool IsPrefCli => PreferencesSectionIndex == 4;
 
+    public string AppVersion => $"v{Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0"}";
+
+    private static void OpenExternalUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch
+        {
+            // Ignore browser launch errors in restricted environments
+        }
+    }
+
     public bool IsAboutOpen
     {
         get => _isAboutOpen;
@@ -318,10 +340,12 @@ public class MainWindowViewModel : ViewModelBase
         }
     }
 
-    public string RenameButtonText => TotalImagesCount > 0 ? $"Renommer ({TotalImagesCount})" : "Renommer";
+    public string RenameButtonText => TotalImagesCount > 0
+        ? Loc.Format("Images.RenameBtnCount", TotalImagesCount)
+        : Loc.Get("Images.RenameBtn");
     public string ImagesSummaryText => TotalImagesCount == 0
-        ? "Aucun fichier chargé · Aucun écrasement"
-        : $"{TotalImagesCount} fichier(s) · {DisambiguatedCount} doublon(s) évité(s) · Aucun écrasement";
+        ? Loc.Get("Images.SummaryEmpty")
+        : Loc.Format("Images.SummaryCount", TotalImagesCount, DisambiguatedCount);
 
     public string FolderPreviewSample
     {
@@ -500,7 +524,7 @@ public class MainWindowViewModel : ViewModelBase
                     await SlideTune.SaveProjectCommand.ExecuteAsync(null);
                 break;
             default:
-                GlobalStatusMessage = "Rien à enregistrer dans cet atelier.";
+                GlobalStatusMessage = Loc.Get("Status.NothingToSave");
                 break;
         }
     }
@@ -558,14 +582,37 @@ public class MainWindowViewModel : ViewModelBase
     {
         var cmd = BuildEquivalentCliCommand();
         CopyTextRequested?.Invoke(this, cmd);
-        GlobalStatusMessage = $"Commande CLI copiée : {cmd}";
+        GlobalStatusMessage = Loc.Format("Status.CliCopied", cmd);
     }
 
     private void CopyLiteralCliSnippet(string? snippet)
     {
         if (string.IsNullOrWhiteSpace(snippet)) return;
         CopyTextRequested?.Invoke(this, snippet);
-        GlobalStatusMessage = $"Copié : {snippet}";
+        GlobalStatusMessage = Loc.Format("Status.Copied", snippet);
+    }
+
+    private static IReadOnlyList<RenamerDateType> BuildRenamerDateTypes() => new[]
+    {
+        new RenamerDateType(LocalizationService.Instance.Get("Images.DateType.Creation"), DateType.Creation),
+        new RenamerDateType(LocalizationService.Instance.Get("Images.DateType.PhotoTaken"), DateType.PhotoTaken),
+        new RenamerDateType(LocalizationService.Instance.Get("Images.DateType.Modification"), DateType.Modification),
+    };
+
+    private void OnLanguageChanged()
+    {
+        var currentDateType = SelectedRenamerDateType?.DateType ?? DateType.PhotoTaken;
+        RenamerDateTypes.Clear();
+        foreach (var dt in BuildRenamerDateTypes())
+            RenamerDateTypes.Add(dt);
+        SelectedRenamerDateType = RenamerDateTypes.FirstOrDefault(d => d.DateType == currentDateType) ?? RenamerDateTypes[1];
+
+        OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(RenameButtonText));
+        OnPropertyChanged(nameof(ImagesSummaryText));
+        GlobalStatusMessage = Loc.Get("Status.Ready");
+        if (RenamePreviews.Count > 0)
+            RenamePreviews = new ObservableCollection<PreviewModel>(RenamePreviews);
     }
 
     public string BuildEquivalentCliCommand() => SelectedModuleIndex switch
@@ -674,7 +721,7 @@ public class MainWindowViewModel : ViewModelBase
     {
         if (!PathFolders.Any())
         {
-            GlobalStatusMessage = "Ajoutez d'abord un dossier de photos pour explorer les métadonnées EXIF.";
+            GlobalStatusMessage = Loc.Get("Status.AddFolderForExif");
             return;
         }
         var path = PathFolders.First().FullName;
@@ -732,7 +779,7 @@ public class MainWindowViewModel : ViewModelBase
             File.Move(oldPath, newPath, overwrite: false);
             renamed++;
         }
-        GlobalStatusMessage = $"{renamed} photo(s) renommée(s) avec succès.";
+        GlobalStatusMessage = Loc.Format("Status.RenamedCount", renamed);
         await UpdateImageCount();
     }
 
@@ -750,7 +797,7 @@ public class MainWindowViewModel : ViewModelBase
         CustomDateFormat = string.Empty;
         SelectedRenamerDateType = RenamerDateTypes[1];
         SelectedDateRenamerPattern = BuiltInRenamerPatterns.First();
-        GlobalStatusMessage = "Atelier Médias réinitialisé.";
+        GlobalStatusMessage = Loc.Get("Status.ImagesReset");
     }
     #endregion
 }

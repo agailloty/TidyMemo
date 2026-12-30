@@ -103,14 +103,14 @@ public partial class VideoCompressorViewModel : ViewModelBase
 
     public ObservableCollection<DirectoryInfo> Folders { get; } = new();
     public ObservableCollection<VideoCompressionJobViewModel> Jobs { get; } = new();
-    public IReadOnlyList<VideoCompressionPreset> Presets { get; }
-    public IReadOnlyList<VideoCodecOption> VideoCodecs { get; }
+    public IReadOnlyList<VideoCompressionPreset> Presets { get; private set; }
+    public IReadOnlyList<VideoCodecOption> VideoCodecs { get; private set; }
     public IReadOnlyList<string> FfmpegPresets { get; } = new[]
     {
         "ultrafast", "superfast", "veryfast", "faster", "fast", "medium",
         "slow", "slower", "veryslow", "placebo"
     };
-    public IReadOnlyList<VideoProcessingOperationOption> Operations { get; }
+    public IReadOnlyList<VideoProcessingOperationOption> Operations { get; private set; }
     public IReadOnlyList<double> SpeedMultipliers { get; } = new[] { 1.25, 1.5, 2, 3, 4 };
     public IReadOnlyList<string> OutputFormats { get; } = new[] { "mp4", "mkv", "mov", "webm", "avi" };
     public IReadOnlyList<int> GifWidths { get; } = new[] { 320, 480, 640, 800 };
@@ -145,18 +145,20 @@ public partial class VideoCompressorViewModel : ViewModelBase
         VideoProcessingOperation.ExportGif or VideoProcessingOperation.SpeedUpAndExportGif;
     public string ActionButtonText => SelectedOperation?.Operation switch
     {
-        VideoProcessingOperation.SpeedUp => "▶  Accélérer",
-        VideoProcessingOperation.Convert => "▶  Convertir",
-        VideoProcessingOperation.ExportGif => "▶  Exporter GIF",
-        VideoProcessingOperation.SpeedUpAndExportGif => "▶  Accélérer + GIF",
-        _ => Jobs.Count > 0 ? $"▶  Lancer le lot ({Jobs.Count})" : "▶  Compresser"
+        VideoProcessingOperation.SpeedUp => LocalizationService.Instance.Get("Video.Action.SpeedUp"),
+        VideoProcessingOperation.Convert => LocalizationService.Instance.Get("Video.Action.Convert"),
+        VideoProcessingOperation.ExportGif => LocalizationService.Instance.Get("Video.Action.ExportGif"),
+        VideoProcessingOperation.SpeedUpAndExportGif => LocalizationService.Instance.Get("Video.Action.SpeedGif"),
+        _ => Jobs.Count > 0
+            ? LocalizationService.Instance.Format("Video.Action.CompressCount", Jobs.Count)
+            : LocalizationService.Instance.Get("Video.Action.Compress")
     };
 
     public string QueueSummaryText
     {
         get
         {
-            if (Jobs.Count == 0) return "Aucune vidéo dans la file — ajoutez des fichiers ou un dossier";
+            if (Jobs.Count == 0) return LocalizationService.Instance.Get("Video.QueueEmpty");
             var done = Jobs.Count(j => j.Status == VideoCompressionJobStatus.Done);
             var totalIn = Jobs.Where(j => j.InputSize > 0).Sum(j => j.InputSize);
             var totalOut = Jobs.Where(j => j.OutputSize > 0).Sum(j => j.OutputSize);
@@ -164,9 +166,9 @@ public partial class VideoCompressorViewModel : ViewModelBase
             {
                 var saved = Math.Max(0, totalIn - totalOut);
                 var pct = (1.0 - (double)totalOut / totalIn) * 100;
-                return $"{Jobs.Count} vidéo(s) · {done} terminée(s) · −{pct:F0}% ({saved / 1_000_000.0:F1} Mo libérés)";
+                return LocalizationService.Instance.Format("Video.QueueStats", Jobs.Count, done, pct, saved / 1_000_000.0);
             }
-            return $"{Jobs.Count} vidéo(s) en file · Prêt";
+            return LocalizationService.Instance.Format("Video.QueueReady", Jobs.Count);
         }
     }
 
@@ -245,6 +247,29 @@ public partial class VideoCompressorViewModel : ViewModelBase
         };
 
         _settings.PropertyChanged += OnSettingsPropertyChanged;
+        LocalizationService.Instance.LanguageChanged += (_, _) => RefreshLocalizedCollections();
+    }
+
+    private void RefreshLocalizedCollections()
+    {
+        var currentOp = SelectedOperation?.Operation ?? VideoProcessingOperation.Compress;
+        var currentCodec = SelectedVideoCodec?.FfmpegEncoder;
+        var currentPresetIndex = Presets is not null ? Math.Max(0, Presets.ToList().IndexOf(SelectedPreset)) : 0;
+
+        Operations = BuildOperations();
+        VideoCodecs = BuildVideoCodecs();
+        Presets = BuildPresets();
+
+        OnPropertyChanged(nameof(Operations));
+        OnPropertyChanged(nameof(VideoCodecs));
+        OnPropertyChanged(nameof(Presets));
+
+        SelectedOperation = Operations.FirstOrDefault(o => o.Operation == currentOp) ?? Operations[0];
+        SelectedVideoCodec = VideoCodecs.FirstOrDefault(c => c.FfmpegEncoder == currentCodec) ?? VideoCodecs[0];
+        SelectedPreset = Presets[Math.Min(currentPresetIndex, Presets.Count - 1)];
+
+        OnPropertyChanged(nameof(ActionButtonText));
+        OnPropertyChanged(nameof(QueueSummaryText));
     }
 
     // ── Command implementations ───────────────────────────────────────────────
@@ -413,8 +438,8 @@ public partial class VideoCompressorViewModel : ViewModelBase
         var doneCount = Jobs.Count(j => j.Status == VideoCompressionJobStatus.Done);
         var failedCount = Jobs.Count(j => j.Status == VideoCompressionJobStatus.Failed);
         StatusMessage = failedCount > 0
-            ? $"Terminé — {doneCount} traité(s), {failedCount} erreur(s) sur {TotalCount}"
-            : $"Terminé — {doneCount} fichier(s) traité(s) sur {TotalCount}";
+            ? LocalizationService.Instance.Format("Video.DoneErrors", doneCount, failedCount, TotalCount)
+            : LocalizationService.Instance.Format("Video.DoneOk", doneCount, TotalCount);
         OnPropertyChanged(nameof(QueueSummaryText));
 
         IsRunning = false;
@@ -548,27 +573,30 @@ public partial class VideoCompressorViewModel : ViewModelBase
 
     // ── Preset definitions ────────────────────────────────────────────────────
 
-    private static IReadOnlyList<VideoCompressionPreset> BuildPresets() =>
-        new List<VideoCompressionPreset>
+    private static IReadOnlyList<VideoCompressionPreset> BuildPresets()
+    {
+        var fr = LocalizationService.Instance.IsFrench;
+        return new List<VideoCompressionPreset>
         {
-            new() { Name = "Auto (default)",      Description = "FFmpeg defaults — keeps source format, resolution, audio and metadata", Crf = 0, FfmpegPreset = "medium", UseEncoderDefaults = true },
-            new() { Name = "Compact",             Description = "CRF 30 · medium — efficient compression and reduced size",             Crf = 30, FfmpegPreset = "medium"    },
-            new() { Name = "Very high quality", Description = "CRF 18 · slow — near-original quality, large files",                Crf = 18, FfmpegPreset = "slow"      },
-            new() { Name = "High quality",         Description = "CRF 22 · medium — excellent quality, good compression",               Crf = 22, FfmpegPreset = "medium"    },
-            new() { Name = "Balanced",             Description = "CRF 27 · veryfast — good quality/size trade-off (recommended)",       Crf = 27, FfmpegPreset = "veryfast"  },
-            new() { Name = "Reduced size",         Description = "CRF 30 · veryfast — lighter files, slight quality loss",              Crf = 30, FfmpegPreset = "veryfast"  },
-            new() { Name = "Minimum size",         Description = "CRF 36 · ultrafast — maximum compression, reduced quality",           Crf = 36, FfmpegPreset = "ultrafast" },
-            new() { Name = "Full HD (1080p)",      Description = "CRF 23 · veryfast — scales to 1920×… (source ≥ 1080p)",              Crf = 23, FfmpegPreset = "veryfast",  ScaleFilter = "1920:-2" },
-            new() { Name = "HD (720p)",            Description = "CRF 23 · veryfast — scales to 1280×… (source ≥ 720p)",               Crf = 23, FfmpegPreset = "veryfast",  ScaleFilter = "1280:-2" },
-            new() { Name = "Social media",         Description = "CRF 28 · veryfast — 720p optimised for online sharing",               Crf = 28, FfmpegPreset = "veryfast",  ScaleFilter = "1280:-2" },
+            new() { Name = fr ? "Auto (défaut)" : "Auto (default)", Description = fr ? "Réglages FFmpeg par défaut (format, résolution, audio et métadonnées préservés)" : "FFmpeg defaults (keeps source format, resolution, audio and metadata)", Crf = 0, FfmpegPreset = "medium", UseEncoderDefaults = true },
+            new() { Name = "Compact", Description = fr ? "CRF 30 · medium (compression efficace et taille réduite)" : "CRF 30 · medium (efficient compression and reduced size)", Crf = 30, FfmpegPreset = "medium" },
+            new() { Name = fr ? "Très haute qualité" : "Very high quality", Description = fr ? "CRF 18 · slow (qualité quasi originale, fichiers volumineux)" : "CRF 18 · slow (near-original quality, large files)", Crf = 18, FfmpegPreset = "slow" },
+            new() { Name = fr ? "Haute qualité" : "High quality", Description = fr ? "CRF 22 · medium (excellente qualité, bonne compression)" : "CRF 22 · medium (excellent quality, good compression)", Crf = 22, FfmpegPreset = "medium" },
+            new() { Name = fr ? "Équilibré" : "Balanced", Description = fr ? "CRF 27 · veryfast (bon compromis qualité/taille, recommandé)" : "CRF 27 · veryfast (good quality/size trade-off, recommended)", Crf = 27, FfmpegPreset = "veryfast" },
+            new() { Name = fr ? "Taille réduite" : "Reduced size", Description = fr ? "CRF 30 · veryfast (fichiers légers, légère perte de qualité)" : "CRF 30 · veryfast (lighter files, slight quality loss)", Crf = 30, FfmpegPreset = "veryfast" },
+            new() { Name = fr ? "Taille minimale" : "Minimum size", Description = fr ? "CRF 36 · ultrafast (compression maximale, qualité réduite)" : "CRF 36 · ultrafast (maximum compression, reduced quality)", Crf = 36, FfmpegPreset = "ultrafast" },
+            new() { Name = "Full HD (1080p)", Description = fr ? "CRF 23 · veryfast (redimensionne en 1920px si source >= 1080p)" : "CRF 23 · veryfast (scales to 1920px when source >= 1080p)", Crf = 23, FfmpegPreset = "veryfast", ScaleFilter = "1920:-2" },
+            new() { Name = "HD (720p)", Description = fr ? "CRF 23 · veryfast (redimensionne en 1280px si source >= 720p)" : "CRF 23 · veryfast (scales to 1280px when source >= 720p)", Crf = 23, FfmpegPreset = "veryfast", ScaleFilter = "1280:-2" },
+            new() { Name = fr ? "Réseaux sociaux" : "Social media", Description = fr ? "CRF 28 · veryfast (720p optimisé pour le partage en ligne)" : "CRF 28 · veryfast (720p optimized for online sharing)", Crf = 28, FfmpegPreset = "veryfast", ScaleFilter = "1280:-2" },
         }.AsReadOnly();
+    }
 
     private static IReadOnlyList<VideoCodecOption> BuildVideoCodecs() =>
         new List<VideoCodecOption>
         {
-            new() { Name = "According to preset (default)", Description = "Preserves the current behavior of existing presets", FfmpegEncoder = null },
-            new() { Name = "H.264 (AVC)", Description = "Broad compatibility", FfmpegEncoder = "libx264" },
-            new() { Name = "H.265 (HEVC)", Description = "Smaller files, slower encoding and newer-device compatibility", FfmpegEncoder = "libx265" }
+            new() { Name = LocalizationService.Instance.Get("Video.Codec.Default.Name"), Description = LocalizationService.Instance.Get("Video.Codec.Default.Desc"), FfmpegEncoder = null },
+            new() { Name = LocalizationService.Instance.Get("Video.Codec.H264.Name"), Description = LocalizationService.Instance.Get("Video.Codec.H264.Desc"), FfmpegEncoder = "libx264" },
+            new() { Name = LocalizationService.Instance.Get("Video.Codec.H265.Name"), Description = LocalizationService.Instance.Get("Video.Codec.H265.Desc"), FfmpegEncoder = "libx265" }
         }.AsReadOnly();
 
     private VideoCompressionPreset GetCompressionPreset(VideoCompressionJobViewModel job)
@@ -602,10 +630,10 @@ public partial class VideoCompressorViewModel : ViewModelBase
     private static IReadOnlyList<VideoProcessingOperationOption> BuildOperations() =>
         new List<VideoProcessingOperationOption>
         {
-            new() { Operation = VideoProcessingOperation.Compress, Name = "Compress", Description = "Reduce file size while controlling quality." },
-            new() { Operation = VideoProcessingOperation.SpeedUp, Name = "Speed up", Description = "Create a faster MP4 video and preserve audio when present." },
-            new() { Operation = VideoProcessingOperation.Convert, Name = "Convert format", Description = "Convert to MP4, MKV, MOV, WebM or AVI." },
-            new() { Operation = VideoProcessingOperation.ExportGif, Name = "Export as GIF", Description = "Create an optimized animated GIF from an existing video." },
-            new() { Operation = VideoProcessingOperation.SpeedUpAndExportGif, Name = "Speed up and export GIF", Description = "Accelerate the source while generating the GIF." }
+            new() { Operation = VideoProcessingOperation.Compress, Name = LocalizationService.Instance.Get("Video.Op.Compress.Name"), Description = LocalizationService.Instance.Get("Video.Op.Compress.Desc") },
+            new() { Operation = VideoProcessingOperation.SpeedUp, Name = LocalizationService.Instance.Get("Video.Op.SpeedUp.Name"), Description = LocalizationService.Instance.Get("Video.Op.SpeedUp.Desc") },
+            new() { Operation = VideoProcessingOperation.Convert, Name = LocalizationService.Instance.Get("Video.Op.Convert.Name"), Description = LocalizationService.Instance.Get("Video.Op.Convert.Desc") },
+            new() { Operation = VideoProcessingOperation.ExportGif, Name = LocalizationService.Instance.Get("Video.Op.Gif.Name"), Description = LocalizationService.Instance.Get("Video.Op.Gif.Desc") },
+            new() { Operation = VideoProcessingOperation.SpeedUpAndExportGif, Name = LocalizationService.Instance.Get("Video.Op.SpeedGif.Name"), Description = LocalizationService.Instance.Get("Video.Op.SpeedGif.Desc") }
         }.AsReadOnly();
 }

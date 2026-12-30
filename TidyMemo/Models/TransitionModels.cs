@@ -14,7 +14,7 @@ public sealed record TransitionDefinition(
     string Description,
     bool SupportsDuration = true)
 {
-    public string DisplayLabel => $"{Category} — {DisplayName}";
+    public string DisplayLabel => $"{Category}: {DisplayName}";
     public override string ToString() => DisplayLabel;
 }
 

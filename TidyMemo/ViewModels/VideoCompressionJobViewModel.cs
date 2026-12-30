@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using TidyMemo.Models;
+using TidyMemo.Services;
 
 namespace TidyMemo.ViewModels;
 
@@ -46,7 +47,7 @@ public class VideoCompressionJobViewModel : ViewModelBase
         OpenOutputFolderCommand = new RelayCommand(OpenOutputFolder, () => CanOpenOutputFolder);
     }
 
-    /// <summary>Shared preset list — bound to the per-job ComboBox.</summary>
+    /// <summary>Shared preset list bound to the per-job ComboBox.</summary>
     public IReadOnlyList<VideoCompressionPreset> Presets { get; init; } =
         System.Array.Empty<VideoCompressionPreset>();
 
@@ -71,12 +72,14 @@ public class VideoCompressionJobViewModel : ViewModelBase
             if (!SetProperty(ref _status, value)) return;
             StatusText = value switch
             {
-                VideoCompressionJobStatus.Queued      => "En attente",
-                VideoCompressionJobStatus.Processing  => "Encodage en cours…",
-                VideoCompressionJobStatus.Done        => string.IsNullOrEmpty(ReductionText) ? "Terminé" : $"Terminé · {ReductionText}",
-                VideoCompressionJobStatus.Failed      => "Erreur",
-                VideoCompressionJobStatus.Skipped     => "Ignoré",
-                VideoCompressionJobStatus.Cancelled   => "Annulé",
+                VideoCompressionJobStatus.Queued      => LocalizationService.Instance.Get("Video.Job.Queued"),
+                VideoCompressionJobStatus.Processing  => LocalizationService.Instance.Get("Video.Job.Processing"),
+                VideoCompressionJobStatus.Done        => string.IsNullOrEmpty(ReductionText)
+                    ? LocalizationService.Instance.Get("Video.Job.Done")
+                    : LocalizationService.Instance.Format("Video.Job.DoneWithReduction", ReductionText),
+                VideoCompressionJobStatus.Failed      => LocalizationService.Instance.Get("Video.Job.Failed"),
+                VideoCompressionJobStatus.Skipped     => LocalizationService.Instance.Get("Video.Job.Skipped"),
+                VideoCompressionJobStatus.Cancelled   => LocalizationService.Instance.Get("Video.Job.Cancelled"),
                 _                                     => string.Empty
             };
             OnPropertyChanged(nameof(IsProcessing));

@@ -129,7 +129,7 @@ public partial class MediaMetadataItemViewModel : ViewModelBase
 
     public string AltitudeDisplay => Altitude.HasValue
         ? string.Format(CultureInfo.InvariantCulture, "{0:F0} m", Altitude.Value)
-        : "—";
+        : "-";
 
     public string LocationSummary => new GpsLocationInfo
     {
@@ -142,7 +142,7 @@ public partial class MediaMetadataItemViewModel : ViewModelBase
 
     public string DateTakenDisplay => DateTaken.HasValue
         ? DateTaken.Value.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
-        : "—";
+        : "-";
 
     public string FileSizeDisplay
     {

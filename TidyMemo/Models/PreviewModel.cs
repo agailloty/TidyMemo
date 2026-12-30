@@ -1,4 +1,5 @@
 using System.IO;
+using TidyMemo.Services;
 
 namespace TidyMemo.Models;
 
@@ -14,5 +15,7 @@ public class PreviewModel
     public string SourcePath => Path.Combine(FolderPath ?? string.Empty, OldFilename ?? string.Empty);
     public string NewNameWithExtension => $"{NewFilename}{Extension}";
     public string DestinationPath => Path.Combine(DestinationFolderPath ?? FolderPath ?? string.Empty, NewNameWithExtension);
-    public string StatusLabel => IsDisambiguated ? $"{DisambiguationSuffix} (Doublon évité)" : "Prêt";
+    public string StatusLabel => IsDisambiguated
+        ? LocalizationService.Instance.Format("Images.StatusDisambiguated", DisambiguationSuffix ?? string.Empty)
+        : LocalizationService.Instance.Get("Images.StatusReady");
 }
