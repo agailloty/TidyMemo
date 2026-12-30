@@ -2,6 +2,7 @@ namespace TidyMemo.Models;
 
 public class AppSettings
 {
+    public string ThemeVariant { get; set; } = "Dark";
     public string FfmpegPath { get; set; } = string.Empty;
     public string ExifToolPath { get; set; } = string.Empty;
     public bool ExifToolCreateBackups { get; set; } = false;

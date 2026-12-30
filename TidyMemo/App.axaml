@@ -1,8 +1,75 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="TidyMemo.App"
-             RequestedThemeVariant="Default">
-    <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- ── Studio Dark (DaVinci Resolve-inspired + TidyMemo brand palette) ── -->
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="StudioBgDeep" Color="#141619" />
+                    <SolidColorBrush x:Key="StudioBgBase" Color="#16181B" />
+                    <SolidColorBrush x:Key="StudioBgToolbar" Color="#1C1F24" />
+                    <SolidColorBrush x:Key="StudioBgPanel" Color="#1F2227" />
+                    <SolidColorBrush x:Key="StudioBgCard" Color="#1A1D22" />
+                    <SolidColorBrush x:Key="StudioBgElevated" Color="#262A31" />
+                    <SolidColorBrush x:Key="StudioBgHover" Color="#2E333C" />
+                    <SolidColorBrush x:Key="StudioBgActive" Color="#343A45" />
+                    <SolidColorBrush x:Key="StudioBgCanvas" Color="#0E1012" />
+                    <SolidColorBrush x:Key="StudioBorder" Color="#2D323A" />
+                    <SolidColorBrush x:Key="StudioBorderStrong" Color="#3B414D" />
+                    <SolidColorBrush x:Key="StudioTextPrimary" Color="#E6E9ED" />
+                    <SolidColorBrush x:Key="StudioTextSecondary" Color="#A3ACB9" />
+                    <SolidColorBrush x:Key="StudioTextMuted" Color="#747E8C" />
+                    <SolidColorBrush x:Key="StudioAccentOrange" Color="#E9834E" />
+                    <SolidColorBrush x:Key="StudioAccentOrangeSoft" Color="#26E9834E" />
+                    <SolidColorBrush x:Key="StudioAccentEmerald" Color="#2E6953" />
+                    <SolidColorBrush x:Key="StudioAccentEmeraldHover" Color="#3A8066" />
+                    <SolidColorBrush x:Key="StudioAccentSage" Color="#DBE9A7" />
+                    <SolidColorBrush x:Key="StudioAccentSageBg" Color="#2E2E6953" />
+                    <SolidColorBrush x:Key="StudioWarningText" Color="#F5B951" />
+                    <SolidColorBrush x:Key="StudioWarningBg" Color="#22F59E0B" />
+                    <SolidColorBrush x:Key="StudioWarningBorder" Color="#77F59E0B" />
+                    <SolidColorBrush x:Key="StudioDanger" Color="#E05252" />
+                    <SolidColorBrush x:Key="StudioTimelineAudioBg" Color="#283E8E6E" />
+                    <SolidColorBrush x:Key="StudioTimelineAudioBorder" Color="#3B876A" />
+                    <SolidColorBrush x:Key="StudioModalBackdrop" Color="#B00B0D10" />
+                </ResourceDictionary>
+
+                <!-- ── Studio Light (Warm Archival Studio) ── -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="StudioBgDeep" Color="#E9E5DC" />
+                    <SolidColorBrush x:Key="StudioBgBase" Color="#F2EFE7" />
+                    <SolidColorBrush x:Key="StudioBgToolbar" Color="#F7F5EE" />
+                    <SolidColorBrush x:Key="StudioBgPanel" Color="#FAF8F2" />
+                    <SolidColorBrush x:Key="StudioBgCard" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="StudioBgElevated" Color="#EFECE4" />
+                    <SolidColorBrush x:Key="StudioBgHover" Color="#E4E0D5" />
+                    <SolidColorBrush x:Key="StudioBgActive" Color="#D9D4C7" />
+                    <SolidColorBrush x:Key="StudioBgCanvas" Color="#1A1D22" />
+                    <SolidColorBrush x:Key="StudioBorder" Color="#D8D3C7" />
+                    <SolidColorBrush x:Key="StudioBorderStrong" Color="#C2BCA9" />
+                    <SolidColorBrush x:Key="StudioTextPrimary" Color="#18221D" />
+                    <SolidColorBrush x:Key="StudioTextSecondary" Color="#4F5A53" />
+                    <SolidColorBrush x:Key="StudioTextMuted" Color="#7A837C" />
+                    <SolidColorBrush x:Key="StudioAccentOrange" Color="#D96E38" />
+                    <SolidColorBrush x:Key="StudioAccentOrangeSoft" Color="#22D96E38" />
+                    <SolidColorBrush x:Key="StudioAccentEmerald" Color="#2E6953" />
+                    <SolidColorBrush x:Key="StudioAccentEmeraldHover" Color="#245342" />
+                    <SolidColorBrush x:Key="StudioAccentSage" Color="#235442" />
+                    <SolidColorBrush x:Key="StudioAccentSageBg" Color="#E1EED4" />
+                    <SolidColorBrush x:Key="StudioWarningText" Color="#B45309" />
+                    <SolidColorBrush x:Key="StudioWarningBg" Color="#1EF59E0B" />
+                    <SolidColorBrush x:Key="StudioWarningBorder" Color="#88D97706" />
+                    <SolidColorBrush x:Key="StudioDanger" Color="#C83A3A" />
+                    <SolidColorBrush x:Key="StudioTimelineAudioBg" Color="#D5E9DD" />
+                    <SolidColorBrush x:Key="StudioTimelineAudioBorder" Color="#2E6953" />
+                    <SolidColorBrush x:Key="StudioModalBackdrop" Color="#8017211C" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
 
     <Application.Styles>
         <FluentTheme />

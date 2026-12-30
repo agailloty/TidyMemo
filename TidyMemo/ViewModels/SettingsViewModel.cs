@@ -1,6 +1,9 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TidyMemo.Models;
@@ -15,6 +18,11 @@ public partial class SettingsViewModel : ViewModelBase
     private readonly AppSettings _appSettings;
     private readonly FfmpegDownloadService _ffmpegDownloadService;
     private readonly ExifToolDownloadService _exifToolDownloadService;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDarkTheme))]
+    [NotifyPropertyChangedFor(nameof(IsLightTheme))]
+    private string _themeVariant = "Dark";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFfmpegConfigured))]
@@ -60,6 +68,9 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _ffmpegDownloadStatus = string.Empty;
 
+    public bool IsDarkTheme => !string.Equals(ThemeVariant, "Light", StringComparison.OrdinalIgnoreCase);
+    public bool IsLightTheme => string.Equals(ThemeVariant, "Light", StringComparison.OrdinalIgnoreCase);
+
     public bool IsFfmpegConfigured =>
         !string.IsNullOrWhiteSpace(FfmpegPath) && File.Exists(FfmpegPath);
 
@@ -103,12 +114,14 @@ public partial class SettingsViewModel : ViewModelBase
         _exifToolDownloadService = exifToolDownloadService ?? new ExifToolDownloadService();
 
         // Assign backing fields directly to avoid triggering Save() during init
+        _themeVariant = string.IsNullOrWhiteSpace(_appSettings.ThemeVariant) ? "Dark" : _appSettings.ThemeVariant;
         _ffmpegPath = _appSettings.FfmpegPath;
         _exifToolPath = _appSettings.ExifToolPath;
         _exifToolCreateBackups = _appSettings.ExifToolCreateBackups;
         _exifToolPreserveModifyDate = _appSettings.ExifToolPreserveModifyDate;
         _outputSubfolderName = _appSettings.OutputSubfolderName;
         _isVideoCompressionEnabled = _appSettings.IsVideoCompressionEnabled;
+        ApplyThemeVariant();
 
         // Auto-discover cached or system exiftool if not yet configured
         if (string.IsNullOrWhiteSpace(_exifToolPath) || !File.Exists(_exifToolPath))
@@ -187,6 +200,40 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
+    partial void OnThemeVariantChanged(string value)
+    {
+        ApplyThemeVariant();
+        PersistSettings();
+    }
+
+    [RelayCommand]
+    private void SetDarkTheme() => ThemeVariant = "Dark";
+
+    [RelayCommand]
+    private void SetLightTheme() => ThemeVariant = "Light";
+
+    [RelayCommand]
+    private void ToggleTheme() => ThemeVariant = IsDarkTheme ? "Light" : "Dark";
+
+    [RelayCommand]
+    private void OpenExifToolCache()
+    {
+        try
+        {
+            Directory.CreateDirectory(ExifToolCacheDirectory);
+            Process.Start(new ProcessStartInfo(ExifToolCacheDirectory) { UseShellExecute = true });
+        }
+        catch { /* ignore */ }
+    }
+
+    private void ApplyThemeVariant()
+    {
+        if (Application.Current is null) return;
+        Application.Current.RequestedThemeVariant = IsLightTheme
+            ? Avalonia.Styling.ThemeVariant.Light
+            : Avalonia.Styling.ThemeVariant.Dark;
+    }
+
     partial void OnFfmpegPathChanged(string value) => PersistSettings();
 
     partial void OnExifToolPathChanged(string value) => PersistSettings();
@@ -221,6 +268,7 @@ public partial class SettingsViewModel : ViewModelBase
 
     private void PersistSettings()
     {
+        _appSettings.ThemeVariant = ThemeVariant;
         _appSettings.FfmpegPath = FfmpegPath;
         _appSettings.ExifToolPath = ExifToolPath;
         _appSettings.ExifToolCreateBackups = ExifToolCreateBackups;
