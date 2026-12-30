@@ -8,6 +8,9 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TidyMemo.Models;
@@ -92,6 +95,75 @@ public partial class SlideshowViewModel : ViewModelBase
     [ObservableProperty] private bool _isDirty;
     [ObservableProperty] private bool _isProjectOpen;
 
+    // ── Studio Panel Visibility, Monitor & Inspector Tabs ────────────────────
+    [ObservableProperty] private bool _showMediaPool = true;
+    [ObservableProperty] private bool _showTimeline = true;
+    [ObservableProperty] private bool _showInspector = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFormatTab))]
+    [NotifyPropertyChangedFor(nameof(IsTransitionsTab))]
+    [NotifyPropertyChangedFor(nameof(IsMotionTab))]
+    [NotifyPropertyChangedFor(nameof(IsStyleTab))]
+    [NotifyPropertyChangedFor(nameof(IsAudioTab))]
+    [NotifyPropertyChangedFor(nameof(IsExportTab))]
+    private int _inspectorTabIndex;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedSlidePositionText))]
+    [NotifyPropertyChangedFor(nameof(SelectedSlideTimecodeText))]
+    [NotifyPropertyChangedFor(nameof(HasSelectedSlide))]
+    private SlideshowItemViewModel? _selectedSlide;
+
+    [ObservableProperty]
+    private Bitmap? _selectedSlidePreview;
+
+    public bool IsFormatTab => InspectorTabIndex == 0;
+    public bool IsTransitionsTab => InspectorTabIndex == 1;
+    public bool IsMotionTab => InspectorTabIndex == 2;
+    public bool IsStyleTab => InspectorTabIndex == 3;
+    public bool IsAudioTab => InspectorTabIndex == 4;
+    public bool IsExportTab => InspectorTabIndex == 5;
+    public bool HasSelectedSlide => SelectedSlide is not null;
+
+    public string SelectedSlidePositionText => SelectedSlide is null
+        ? $"0 / {Images.Count}"
+        : $"Diapositive {SelectedSlide.Position} / {Images.Count}";
+
+    public string SelectedSlideTimecodeText
+    {
+        get
+        {
+            var total = ComputeTotalSeconds();
+            var step = ImageDuration - (IsTransitionEnabled && TransitionDuration < ImageDuration ? TransitionDuration : 0);
+            var current = SelectedSlide is null ? 0 : Math.Max(0, (SelectedSlide.Position - 1) * step);
+            return $"{TimeSpan.FromSeconds(current):hh\\:mm\\:ss} / {TimeSpan.FromSeconds(total):hh\\:mm\\:ss}";
+        }
+    }
+
+    public string MonitorResolutionBadge => $"{SelectedResolution.Width} × {SelectedResolution.Height} · {FrameRate} fps";
+    public string ActiveMotionBadge => IsMotionEnabled
+        ? (IsFixedMotion ? SelectedMotion.DisplayName : $"Mouvement aléatoire ({SelectedMotionIntensity})")
+        : "Statique";
+    public string TransitionBadgeText => IsTransitionEnabled
+        ? $"{SelectedTransition.DisplayName} {TransitionDuration:0.0}s"
+        : "Coupe franche";
+    public string AudioTrackLabel => string.IsNullOrWhiteSpace(AudioFile)
+        ? "Aucune piste audio (cliquez sur Audio dans l'Inspecteur)"
+        : $"{Path.GetFileName(AudioFile)} · Vol {(int)Math.Round(Volume * 100)}%";
+    public bool HasAudioTrack => !string.IsNullOrWhiteSpace(AudioFile);
+    public string OutputFileNameDisplay => string.IsNullOrWhiteSpace(OutputFile)
+        ? "Sortie non définie…"
+        : Path.GetFileName(OutputFile);
+
+    private double ComputeTotalSeconds()
+    {
+        var seconds = Images.Count * ImageDuration;
+        if (IsTransitionEnabled && Images.Count > 1 && TransitionDuration < ImageDuration)
+            seconds -= (Images.Count - 1) * TransitionDuration;
+        return Math.Max(0, seconds);
+    }
+
     public bool HasImages => Images.Count > 0;
     public bool IsBackgroundMode => SelectedType == SlideshowType.Background;
     public bool IsImageBackground => IsBackgroundMode && SelectedBackgroundType == SlideshowBackgroundType.Image;
@@ -147,6 +219,22 @@ public partial class SlideshowViewModel : ViewModelBase
         OpenProjectCommand = new AsyncRelayCommand(OpenProjectAsync, () => !IsRunning);
         SaveProjectCommand = new AsyncRelayCommand(SaveProjectAsync, () => !IsRunning);
         SaveProjectAsCommand = new AsyncRelayCommand(SaveProjectAsAsync, () => !IsRunning);
+        SelectInspectorTabCommand = new RelayCommand<string>(tab => { if (int.TryParse(tab, out var idx)) InspectorTabIndex = idx; });
+        SelectSlideCommand = new RelayCommand<SlideshowItemViewModel>(slide => { if (slide is not null) SelectedSlide = slide; });
+        SelectFirstSlideCommand = new RelayCommand(() => { if (Images.Count > 0) SelectedSlide = Images[0]; });
+        SelectPreviousSlideCommand = new RelayCommand(() =>
+        {
+            if (Images.Count == 0) return;
+            var idx = SelectedSlide is null ? 0 : Images.IndexOf(SelectedSlide);
+            SelectedSlide = Images[Math.Max(0, idx - 1)];
+        });
+        SelectNextSlideCommand = new RelayCommand(() =>
+        {
+            if (Images.Count == 0) return;
+            var idx = SelectedSlide is null ? -1 : Images.IndexOf(SelectedSlide);
+            SelectedSlide = Images[Math.Min(Images.Count - 1, idx + 1)];
+        });
+        SelectLastSlideCommand = new RelayCommand(() => { if (Images.Count > 0) SelectedSlide = Images[^1]; });
         Images.CollectionChanged += (_, _) => { RefreshCollectionState(); MarkDirty(); };
         _settings.PropertyChanged += SettingsChanged;
         PropertyChanged += (_, args) =>
@@ -155,7 +243,14 @@ public partial class SlideshowViewModel : ViewModelBase
                 or nameof(ProjectName) or nameof(IsProjectOpen) or nameof(IsRunning) or nameof(ProgressValue) or nameof(StatusMessage)
                 or nameof(CanCreate) or nameof(HasImages) or nameof(ImageCountText) or nameof(IsFfmpegConfigured)
                 or nameof(IsBackgroundMode) or nameof(IsImageBackground) or nameof(IsGradientBackground)
-                or nameof(IsTransitionEnabled) or nameof(IsMotionEnabled) or nameof(IsFixedMotion))) MarkDirty();
+                or nameof(IsTransitionEnabled) or nameof(IsMotionEnabled) or nameof(IsFixedMotion)
+                or nameof(ShowMediaPool) or nameof(ShowTimeline) or nameof(ShowInspector)
+                or nameof(InspectorTabIndex) or nameof(IsFormatTab) or nameof(IsTransitionsTab)
+                or nameof(IsMotionTab) or nameof(IsStyleTab) or nameof(IsAudioTab) or nameof(IsExportTab)
+                or nameof(SelectedSlide) or nameof(SelectedSlidePreview) or nameof(HasSelectedSlide)
+                or nameof(SelectedSlidePositionText) or nameof(SelectedSlideTimecodeText)
+                or nameof(MonitorResolutionBadge) or nameof(ActiveMotionBadge) or nameof(TransitionBadgeText)
+                or nameof(AudioTrackLabel) or nameof(HasAudioTrack) or nameof(OutputFileNameDisplay))) MarkDirty();
         };
     }
 
@@ -178,6 +273,12 @@ public partial class SlideshowViewModel : ViewModelBase
     public IAsyncRelayCommand OpenProjectCommand { get; }
     public IAsyncRelayCommand SaveProjectCommand { get; }
     public IAsyncRelayCommand SaveProjectAsCommand { get; }
+    public IRelayCommand<string> SelectInspectorTabCommand { get; }
+    public IRelayCommand<SlideshowItemViewModel> SelectSlideCommand { get; }
+    public IRelayCommand SelectFirstSlideCommand { get; }
+    public IRelayCommand SelectPreviousSlideCommand { get; }
+    public IRelayCommand SelectNextSlideCommand { get; }
+    public IRelayCommand SelectLastSlideCommand { get; }
 
     private async Task AddImagesAsync()
     {
@@ -461,23 +562,103 @@ public partial class SlideshowViewModel : ViewModelBase
         return string.IsNullOrWhiteSpace(value) ? "slideshow" : value;
     }
     private void OpenOutput() { if (File.Exists(OutputFile)) Process.Start(new ProcessStartInfo { FileName = OutputFile, UseShellExecute = true }); }
-    private void Reindex() { for (var i = 0; i < Images.Count; i++) Images[i].Position = i + 1; OnPropertyChanged(nameof(ImageCountText)); }
+    private void Reindex()
+    {
+        var durLabel = $"{ImageDuration:0.0}s";
+        for (var i = 0; i < Images.Count; i++)
+        {
+            Images[i].Position = i + 1;
+            Images[i].DurationBadge = durLabel;
+        }
+        if (SelectedSlide is null || !Images.Contains(SelectedSlide))
+            SelectedSlide = Images.FirstOrDefault();
+        OnPropertyChanged(nameof(ImageCountText));
+        OnPropertyChanged(nameof(SelectedSlidePositionText));
+        OnPropertyChanged(nameof(SelectedSlideTimecodeText));
+    }
+
+    partial void OnSelectedSlideChanged(SlideshowItemViewModel? value)
+    {
+        if (Application.Current is null || value is null || !File.Exists(value.Path))
+        {
+            SelectedSlidePreview = null;
+            return;
+        }
+        var targetPath = value.Path;
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                using var stream = File.OpenRead(targetPath);
+                var bmp = Bitmap.DecodeToWidth(stream, 960);
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (SelectedSlide?.Path == targetPath)
+                        SelectedSlidePreview = bmp;
+                });
+            }
+            catch
+            {
+                Dispatcher.UIThread.Post(() => SelectedSlidePreview = null);
+            }
+        });
+    }
+
+    partial void OnSelectedResolutionChanged(SlideshowResolution value) => OnPropertyChanged(nameof(MonitorResolutionBadge));
+    partial void OnFrameRateChanged(int value) => OnPropertyChanged(nameof(MonitorResolutionBadge));
+    partial void OnAudioFileChanged(string? value)
+    {
+        OnPropertyChanged(nameof(AudioTrackLabel));
+        OnPropertyChanged(nameof(HasAudioTrack));
+    }
+    partial void OnVolumeChanged(double value) => OnPropertyChanged(nameof(AudioTrackLabel));
+
+    public string BuildEquivalentCliCommand()
+    {
+        if (!string.IsNullOrWhiteSpace(ProjectPath))
+        {
+            var outOpt = !string.IsNullOrWhiteSpace(OutputFile) ? $" --output \"{OutputFile}\"" : string.Empty;
+            return $"TidyMemo slideshow render \"{ProjectPath}\"{outOpt}";
+        }
+        var src = _sources.Count > 0
+            ? string.Join(" ", _sources.Select(s => $"\"{s.Path}\""))
+            : Images.Count > 0
+                ? string.Join(" ", Images.Take(3).Select(i => $"\"{i.Path}\""))
+                : "\"./photos\"";
+        var outFile = string.IsNullOrWhiteSpace(OutputFile) ? "slideshow.mp4" : OutputFile;
+        var audioOpt = !string.IsNullOrWhiteSpace(AudioFile) ? $" --audio \"{AudioFile}\" --volume {Volume.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}" : "";
+        var transOpt = IsTransitionEnabled ? $" --transition-mode {SelectedTransitionMode.ToString().ToLowerInvariant()} --transition {SelectedTransition.Id} --transition-duration {TransitionDuration.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}" : "";
+        var motionOpt = IsMotionEnabled ? $" --motion-mode {SelectedMotionMode.ToString().ToLowerInvariant()} --motion {SelectedMotion.Id} --motion-intensity {SelectedMotionIntensity.ToString().ToLowerInvariant()}" : "";
+        return $"TidyMemo slideshow create {src} --output \"{outFile}\" --resolution {SelectedResolution.Width}x{SelectedResolution.Height} --duration {ImageDuration.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)} --fps {FrameRate} --quality {Quality}{transOpt}{motionOpt}{audioOpt}";
+    }
     private void RefreshCollectionState() { Reindex(); OnPropertyChanged(nameof(HasImages)); OnPropertyChanged(nameof(CanCreate)); CreateCommand.NotifyCanExecuteChanged(); ClearCommand.NotifyCanExecuteChanged(); }
     private void SettingsChanged(object? sender, PropertyChangedEventArgs e) { if (e.PropertyName != nameof(SettingsViewModel.FfmpegPath)) return; OnPropertyChanged(nameof(IsFfmpegConfigured)); OnPropertyChanged(nameof(CanCreate)); CreateCommand.NotifyCanExecuteChanged(); }
     partial void OnSelectedTypeChanged(SlideshowType value) { OnPropertyChanged(nameof(IsBackgroundMode)); OnPropertyChanged(nameof(IsImageBackground)); OnPropertyChanged(nameof(IsGradientBackground)); }
     partial void OnSelectedBackgroundTypeChanged(SlideshowBackgroundType value) { OnPropertyChanged(nameof(IsImageBackground)); OnPropertyChanged(nameof(IsGradientBackground)); }
     partial void OnSelectedSortModeChanged(SlideshowSortMode value) => SortImages();
-    partial void OnImageDurationChanged(double value) => OnPropertyChanged(nameof(ImageCountText));
+    partial void OnImageDurationChanged(double value)
+    {
+        Reindex();
+        OnPropertyChanged(nameof(ImageCountText));
+    }
     partial void OnSelectedTransitionModeChanged(TransitionMode value)
     {
         OnPropertyChanged(nameof(IsTransitionEnabled));
         OnPropertyChanged(nameof(ImageCountText));
+        OnPropertyChanged(nameof(TransitionBadgeText));
+        OnPropertyChanged(nameof(SelectedSlideTimecodeText));
         PersistTransitionSettings();
     }
-    partial void OnSelectedTransitionChanged(TransitionDefinition value) => PersistTransitionSettings();
+    partial void OnSelectedTransitionChanged(TransitionDefinition value)
+    {
+        OnPropertyChanged(nameof(TransitionBadgeText));
+        PersistTransitionSettings();
+    }
     partial void OnTransitionDurationChanged(double value)
     {
         OnPropertyChanged(nameof(ImageCountText));
+        OnPropertyChanged(nameof(TransitionBadgeText));
+        OnPropertyChanged(nameof(SelectedSlideTimecodeText));
         PersistTransitionSettings();
     }
     private void PersistTransitionSettings()
@@ -489,10 +670,19 @@ public partial class SlideshowViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(IsMotionEnabled));
         OnPropertyChanged(nameof(IsFixedMotion));
+        OnPropertyChanged(nameof(ActiveMotionBadge));
         PersistMotionSettings();
     }
-    partial void OnSelectedMotionChanged(PhotoMotionDefinition value) => PersistMotionSettings();
-    partial void OnSelectedMotionIntensityChanged(MotionIntensity value) => PersistMotionSettings();
+    partial void OnSelectedMotionChanged(PhotoMotionDefinition value)
+    {
+        OnPropertyChanged(nameof(ActiveMotionBadge));
+        PersistMotionSettings();
+    }
+    partial void OnSelectedMotionIntensityChanged(MotionIntensity value)
+    {
+        OnPropertyChanged(nameof(ActiveMotionBadge));
+        PersistMotionSettings();
+    }
     partial void OnSelectedMotionEasingChanged(MotionEasing value) => PersistMotionSettings();
     partial void OnMotionRandomSeedChanged(int value) => PersistMotionSettings();
     private void PersistMotionSettings()
@@ -501,7 +691,7 @@ public partial class SlideshowViewModel : ViewModelBase
             _settings.SaveSlideshowMotion(SelectedMotionMode, SelectedMotion.Id, SelectedMotionIntensity,
                 SelectedMotionEasing, MotionRandomSeed);
     }
-    partial void OnOutputFileChanged(string value) { OnPropertyChanged(nameof(CanCreate)); CreateCommand.NotifyCanExecuteChanged(); OpenOutputCommand.NotifyCanExecuteChanged(); }
+    partial void OnOutputFileChanged(string value) { OnPropertyChanged(nameof(CanCreate)); OnPropertyChanged(nameof(OutputFileNameDisplay)); CreateCommand.NotifyCanExecuteChanged(); OpenOutputCommand.NotifyCanExecuteChanged(); }
     partial void OnIsRunningChanged(bool value) { OnPropertyChanged(nameof(CanCreate)); CreateCommand.NotifyCanExecuteChanged(); CancelCommand.NotifyCanExecuteChanged(); ClearCommand.NotifyCanExecuteChanged(); NewProjectCommand.NotifyCanExecuteChanged(); OpenProjectCommand.NotifyCanExecuteChanged(); SaveProjectCommand.NotifyCanExecuteChanged(); SaveProjectAsCommand.NotifyCanExecuteChanged(); }
     partial void OnIsDirtyChanged(bool value) => OnPropertyChanged(nameof(ProjectTitle));
     partial void OnProjectNameChanged(string value) => OnPropertyChanged(nameof(ProjectTitle));
