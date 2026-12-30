@@ -51,6 +51,7 @@ public class MainWindowViewModel : ViewModelBase
     public bool ShowInWindowMenuBar => !OperatingSystem.IsMacOS();
 
     public event EventHandler<string>? CopyTextRequested;
+    public event EventHandler? AboutRequested;
     public event EventHandler? QuitRequested;
 
     public MainWindowViewModel(IDialogService dialogService)
@@ -124,7 +125,7 @@ public class MainWindowViewModel : ViewModelBase
                 PreferencesSectionIndex = section;
         });
         ClosePreferencesCommand = new RelayCommand(() => IsPreferencesOpen = false);
-        ShowAboutCommand = new RelayCommand(() => IsAboutOpen = true);
+        ShowAboutCommand = new RelayCommand(() => AboutRequested?.Invoke(this, EventArgs.Empty));
         CloseAboutCommand = new RelayCommand(() => IsAboutOpen = false);
         OpenWebsiteCommand = new RelayCommand(() => OpenExternalUrl("https://gailloty.net"));
         OpenGitHubCommand = new RelayCommand(() => OpenExternalUrl("https://github.com/agailloty/TidyMemo"));
@@ -288,7 +289,7 @@ public class MainWindowViewModel : ViewModelBase
     public bool IsPrefShortcuts => PreferencesSectionIndex == 3;
     public bool IsPrefCli => PreferencesSectionIndex == 4;
 
-    public string AppVersion => $"v{Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0"}";
+    public string AppVersion => AppVersionInfo.Version;
 
     private static void OpenExternalUrl(string url)
     {

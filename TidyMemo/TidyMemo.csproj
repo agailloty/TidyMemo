@@ -11,7 +11,8 @@
         <Product>TidyMemo</Product>
         <Authors>Axel-Cleris Gailloty</Authors>
         <Company>7echnet</Company>
-        <Version Condition="'$(Version)' == ''">0.0.0</Version>
+        <Version Condition="'$(Version)' == ''">3.0.0</Version>
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     </PropertyGroup>
 
@@ -19,6 +20,15 @@
         <AvaloniaResource Include="Assets\**" />
         <EmbeddedResource Include="..\tools\exiftool-manifest.json" LogicalName="TidyMemo.exiftool-manifest.json" />
     </ItemGroup>
+
+    <Target Name="EmbedGitCommitMetadata" BeforeTargets="GetAssemblyAttributes">
+        <Exec Command="git rev-parse --short=8 HEAD" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardErrorImportance="low" StandardOutputImportance="low">
+            <Output TaskParameter="ConsoleOutput" PropertyName="GitCommitHash" />
+        </Exec>
+        <ItemGroup Condition="'$(GitCommitHash)' != ''">
+            <AssemblyMetadata Include="GitCommit" Value="$(GitCommitHash)" />
+        </ItemGroup>
+    </Target>
 	
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
 		<DebugType>none</DebugType>

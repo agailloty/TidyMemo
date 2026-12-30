@@ -1,0 +1,103 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="TidyMemo.Views.AboutWindow"
+        Width="330" Height="430"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        ExtendClientAreaToDecorationsHint="True"
+        Background="{DynamicResource StudioBgPanel}"
+        Icon="/Assets/TidyMemo.ico"
+        Title="">
+
+    <Border Background="{DynamicResource StudioBgPanel}"
+            Padding="28 38 28 24">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+
+            <!-- Centered App Icon -->
+            <Border Width="96" Height="96" CornerRadius="22"
+                    HorizontalAlignment="Center"
+                    BoxShadow="0 10 26 0 #66000000"
+                    ClipToBounds="True">
+                <Image Source="/Assets/TidyMemo.png" Stretch="UniformToFill" />
+            </Border>
+
+            <!-- App Name + Concise Centered Tagline -->
+            <StackPanel Spacing="6" HorizontalAlignment="Center">
+                <TextBlock Text="TidyMemo"
+                           FontSize="24" FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource StudioTextPrimary}" />
+                <TextBlock Text="{DynamicResource About.Tagline}"
+                           FontSize="12.5" LineHeight="18"
+                           MaxWidth="256"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource StudioTextSecondary}" />
+            </StackPanel>
+
+            <!-- Minimalist 2-Column Metadata Table (Ghostty style) -->
+            <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto"
+                  ColumnSpacing="14" RowSpacing="5"
+                  HorizontalAlignment="Center" Margin="0 4 0 4">
+
+                <TextBlock Grid.Row="0" Grid.Column="0"
+                           Text="{DynamicResource About.Label.Version}"
+                           HorizontalAlignment="Right" FontSize="12.5"
+                           Foreground="{DynamicResource StudioTextSecondary}" />
+                <Button Grid.Row="0" Grid.Column="1" Classes="studioGhost"
+                        Padding="0" MinHeight="0"
+                        HorizontalAlignment="Left"
+                        Click="OnVersionClick">
+                    <TextBlock x:Name="VersionText"
+                               Classes="mono" FontSize="12.5"
+                               Foreground="{DynamicResource StudioAccentSage}" />
+                </Button>
+
+                <TextBlock Grid.Row="1" Grid.Column="0"
+                           Text="{DynamicResource About.Label.Commit}"
+                           HorizontalAlignment="Right" FontSize="12.5"
+                           Foreground="{DynamicResource StudioTextSecondary}" />
+                <Button Grid.Row="1" Grid.Column="1" Classes="studioGhost"
+                        Padding="0" MinHeight="0"
+                        HorizontalAlignment="Left"
+                        Click="OnCommitClick">
+                    <TextBlock x:Name="CommitText"
+                               Classes="mono" FontSize="12.5"
+                               Foreground="{DynamicResource StudioAccentOrange}" />
+                </Button>
+
+                <TextBlock Grid.Row="2" Grid.Column="0"
+                           Text="{DynamicResource About.Label.Author}"
+                           HorizontalAlignment="Right" FontSize="12.5"
+                           Foreground="{DynamicResource StudioTextSecondary}" />
+                <TextBlock Grid.Row="2" Grid.Column="1"
+                           x:Name="AuthorText"
+                           FontSize="12.5"
+                           Foreground="{DynamicResource StudioTextPrimary}" />
+
+                <TextBlock Grid.Row="3" Grid.Column="0"
+                           Text="{DynamicResource About.Label.Languages}"
+                           HorizontalAlignment="Right" FontSize="12.5"
+                           Foreground="{DynamicResource StudioTextSecondary}" />
+                <TextBlock Grid.Row="3" Grid.Column="1"
+                           Text="{DynamicResource About.LanguagesShort}"
+                           FontSize="12.5"
+                           Foreground="{DynamicResource StudioTextPrimary}" />
+            </Grid>
+
+            <!-- Two Minimalist Pill Action Buttons -->
+            <StackPanel Orientation="Horizontal" Spacing="10"
+                        HorizontalAlignment="Center" Margin="0 4 0 0">
+                <Button Content="{DynamicResource About.Btn.WebsiteShort}"
+                        CornerRadius="8" Padding="18 7" FontSize="12.5" FontWeight="Medium"
+                        Click="OnWebsiteClick" />
+                <Button Content="{DynamicResource About.Btn.GitHubShort}"
+                        CornerRadius="8" Padding="18 7" FontSize="12.5" FontWeight="Medium"
+                        Click="OnGitHubClick" />
+            </StackPanel>
+
+        </StackPanel>
+    </Border>
+</Window>

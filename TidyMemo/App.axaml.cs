@@ -50,11 +50,8 @@ public class App : Application
 
     private void OnAboutNativeMenuClick(object? sender, EventArgs e)
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow.DataContext: MainWindowViewModel vm })
-        {
-            vm.IsPreferencesOpen = false;
-            vm.IsAboutOpen = true;
-        }
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: MainWindow mainWindow })
+            mainWindow.ShowAboutWindow();
     }
 
     private void OnPreferencesNativeMenuClick(object? sender, EventArgs e)

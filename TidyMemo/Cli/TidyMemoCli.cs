@@ -74,8 +74,7 @@ public sealed partial class TidyMemoCli
 
         if (first is "--version" or "-V" or "version")
         {
-            var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
-            _stdout.WriteLine($"TidyMemo {version}");
+            _stdout.WriteLine($"TidyMemo {AppVersionInfo.Version} ({AppVersionInfo.Commit})");
             return 0;
         }
 

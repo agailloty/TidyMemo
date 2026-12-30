@@ -1055,59 +1055,6 @@
             </Border>
         </Grid>
 
-        <!-- ══ RESPONSIVE ABOUT MODAL OVERLAY (Axel-Cleris Gailloty) ═══════ -->
-        <Grid IsVisible="{Binding IsAboutOpen}" Background="{DynamicResource StudioModalBackdrop}" ZIndex="950">
-            <Border Classes="studioModal" MaxWidth="500" Margin="20" Padding="24"
-                    HorizontalAlignment="Center" VerticalAlignment="Center">
-                <StackPanel Spacing="14">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Image Grid.Column="0" Source="/Assets/TidyMemo.png" Width="56" Height="56" VerticalAlignment="Center" />
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <TextBlock Text="TidyMemo" FontSize="20" FontWeight="Bold" />
-                                <Border Classes="pill" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding AppVersion}" Classes="mono" FontSize="11"
-                                               Foreground="{DynamicResource StudioAccentSage}" />
-                                </Border>
-                            </StackPanel>
-                            <TextBlock Text="{DynamicResource About.AuthorLine}" FontSize="13" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource StudioAccentOrange}" />
-                            <TextBlock Text="{DynamicResource About.Tagline}" TextWrapping="Wrap"
-                                       FontSize="11.5" Foreground="{DynamicResource StudioTextSecondary}" />
-                        </StackPanel>
-                    </Grid>
-
-                    <TextBlock Text="{DynamicResource About.Desc}"
-                               TextWrapping="Wrap" FontSize="12" LineHeight="18"
-                               Foreground="{DynamicResource StudioTextPrimary}" />
-
-                    <Border Classes="studioSection" Padding="10">
-                        <StackPanel Spacing="3">
-                            <TextBlock Text="{DynamicResource About.LanguagesLabel}" Classes="panelTitle" />
-                            <TextBlock Text="{DynamicResource About.LanguagesValue}" FontSize="12"
-                                       Foreground="{DynamicResource StudioAccentSage}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
-
-                    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
-                        <Button Content="{DynamicResource About.Btn.Website}" Classes="studioPrimary"
-                                Command="{Binding OpenWebsiteCommand}" />
-                        <Button Content="{DynamicResource About.Btn.GitHub}"
-                                Command="{Binding OpenGitHubCommand}" />
-                    </WrapPanel>
-
-                    <Separator Background="{DynamicResource StudioBorder}" />
-
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                        <TextBlock Grid.Column="0" Text="{DynamicResource About.Copyright}" FontSize="11"
-                                   Foreground="{DynamicResource StudioTextMuted}" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Content="{DynamicResource Common.Close}"
-                                Command="{Binding CloseAboutCommand}" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </Grid>
-
         <!-- Overlay (must be last child so it renders above everything) -->
         <Grid IsVisible="False" x:Name="MainWindowOverlay" ZIndex="1000" />
     </Panel>

@@ -404,13 +404,13 @@
     <s:String x:Key="Pref.Cli.ConfigLabel">Configuration &amp; Local Engines</s:String>
     <s:String x:Key="Pref.Footer.OpenCache">Open cache folder</s:String>
 
-    <!-- About Modal -->
-    <s:String x:Key="About.AuthorLine">Created by Axel-Cleris Gailloty</s:String>
-    <s:String x:Key="About.Tagline">Local-first photo and video studio for organizing, geotagging, compressing, and presenting personal media collections.</s:String>
-    <s:String x:Key="About.Desc">TidyMemo is an open-source cross-platform desktop application (MIT license) with full Studio UI and CLI parity. Designed by Axel-Cleris Gailloty, it handles EXIF-based renaming, interactive GPS and GPX track synchronization, batch FFmpeg video processing, and SlideTune MP4 slideshows locally with no cloud upload.</s:String>
-    <s:String x:Key="About.LanguagesLabel">Supported languages</s:String>
-    <s:String x:Key="About.LanguagesValue">English, Français (with automatic system detection)</s:String>
-    <s:String x:Key="About.Btn.Website">Website: gailloty.net</s:String>
-    <s:String x:Key="About.Btn.GitHub">GitHub: agailloty/TidyMemo</s:String>
-    <s:String x:Key="About.Copyright">© 2026 Axel-Cleris Gailloty · MIT License</s:String>
+    <!-- About Window (Minimalist) -->
+    <s:String x:Key="About.Tagline">Local-first photo and video studio for organizing, geotagging, and presenting personal media.</s:String>
+    <s:String x:Key="About.Label.Version">Version</s:String>
+    <s:String x:Key="About.Label.Commit">Commit</s:String>
+    <s:String x:Key="About.Label.Author">Author</s:String>
+    <s:String x:Key="About.Label.Languages">Languages</s:String>
+    <s:String x:Key="About.LanguagesShort">English, Français</s:String>
+    <s:String x:Key="About.Btn.WebsiteShort">Website</s:String>
+    <s:String x:Key="About.Btn.GitHubShort">GitHub</s:String>
 </ResourceDictionary>

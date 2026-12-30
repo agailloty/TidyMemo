@@ -13,6 +13,7 @@ namespace TidyMemo.Views;
 public partial class MainWindow : Window
 {
     private MainWindowViewModel? _hookedViewModel;
+    private AboutWindow? _aboutWindow;
 
     public MainWindow()
     {
@@ -45,6 +46,7 @@ public partial class MainWindow : Window
         if (_hookedViewModel is not null)
         {
             _hookedViewModel.CopyTextRequested -= OnCopyTextRequested;
+            _hookedViewModel.AboutRequested -= OnAboutRequested;
             _hookedViewModel.QuitRequested -= OnQuitRequested;
             _hookedViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         }
@@ -53,6 +55,7 @@ public partial class MainWindow : Window
         if (_hookedViewModel is not null)
         {
             _hookedViewModel.CopyTextRequested += OnCopyTextRequested;
+            _hookedViewModel.AboutRequested += OnAboutRequested;
             _hookedViewModel.QuitRequested += OnQuitRequested;
             _hookedViewModel.PropertyChanged += OnViewModelPropertyChanged;
             SyncImagesPaneLayout();
@@ -87,6 +90,22 @@ public partial class MainWindow : Window
         {
             // Ignore clipboard failures on headless environments
         }
+    }
+
+    private void OnAboutRequested(object? sender, EventArgs e) => ShowAboutWindow();
+
+    public void ShowAboutWindow()
+    {
+        if (_aboutWindow is not null)
+        {
+            _aboutWindow.Activate();
+            return;
+        }
+
+        var about = new AboutWindow();
+        about.Closed += (_, _) => _aboutWindow = null;
+        _aboutWindow = about;
+        about.Show(this);
     }
 
     private void OnQuitRequested(object? sender, EventArgs e) => Close();
